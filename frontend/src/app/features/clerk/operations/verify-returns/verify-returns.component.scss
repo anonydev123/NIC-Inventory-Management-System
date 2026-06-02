@@ -1,0 +1,18 @@
+.status-badge {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+  font-size: 0.75rem;
+  &.pending {
+    background-color: #fef3c7;
+    color: #92400e;
+  }
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+.mr-2 {
+  margin-right: 8px;
+}

@@ -1,0 +1,154 @@
+<div class="requests-container">
+  <div class="header-row">
+    <h2>My Active Requests</h2>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>App ID</th>
+          <th>Item/TOTAL QTY</th>
+          <th>Inventory Manager Check</th>
+          <th>HOD Approval</th>
+          <th>HOD Remarks</th>
+          <th>Final Status</th>
+          <th>History</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let req of filteredRequests">
+          <td><strong style="color: #0056b3;">{{req.application_id}}</strong></td>
+          <td>
+            <div *ngFor="let item of req.items" class="item-line">
+              {{item.inventory_item ? item.item_name : item.custom_item_name + ' (Custom)'}} 
+              <span *ngIf="item.item_brand" style="color: #64748b;">[{{item.item_brand}}]</span>
+              (QTY: {{item.quantity_requested}})
+            </div>
+          </td>
+          
+          <td>
+            <span *ngIf="req.clerk_status === 'PENDING' && req.status !== 'ON_HOLD'" style="color: #eab308; font-weight: 500;">
+              Pending
+            </span>
+            <div *ngIf="req.status === 'ON_HOLD'" class="on-hold-info">
+              <span style="color: #b45309; font-weight: bold;">On Hold</span>
+              <div style="background-color: #fffbeb; border: 1px solid #fde68a; padding: 6px; border-radius: 4px; margin-top: 4px; font-size: 0.8rem; color: #92400e;">
+                <strong>Reason:</strong> {{req.clerk_remarks || 'Awaiting further verification'}}
+              </div>
+            </div>
+            <span *ngIf="req.clerk_status === 'STOCK_VERIFIED'" style="color: #22c55e; font-weight: 500;">
+              Verified
+            </span>
+            <div *ngIf="req.clerk_status === 'CLERK_REJECTED' || (req.status === 'REJECTED' && req.clerk_remarks)">
+              <span style="color: #ef4444; font-weight: 500;">Rejected</span>
+              <br>
+              <small style="color: #64748b;">{{req.clerk_remarks}}</small>
+            </div>
+          </td>
+
+          <td>
+            <span *ngIf="req.hod_status === 'WAITING_FOR_CLERK'" style="color: #94a3b8; font-weight: 500;">
+              Waiting
+            </span>
+            <span *ngIf="req.hod_status === 'HOD_PENDING'" style="color: #eab308; font-weight: 500;">
+              Pending
+            </span>
+            <span *ngIf="req.hod_status === 'HOD_APPROVED'" style="color: #22c55e; font-weight: 500;">
+              Approved
+            </span>
+            <div *ngIf="req.hod_status === 'HOD_REJECTED'">
+              <span style="color: #ef4444; font-weight: 500;">Rejected</span>
+              <br>
+              <small style="color: #64748b;">{{req.hod_remarks}}</small>
+            </div>
+          </td>
+
+          <td>
+            <small style="color: #64748b;">{{req.hod_remarks || 'N/A'}}</small>
+          </td>
+
+          <td>
+            <span *ngIf="req.status === 'ON_HOLD'" 
+                  style="background-color: #fffbeb; color: #b45309; border: 1px solid #fde68a; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem; display: block; margin-bottom: 5px;">
+              On Hold
+            </span>
+
+            <div *ngIf="req.status === 'READY_FOR_COLLECTION'">
+              <span style="background-color: #dcfce7; color: #166534; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem; display: block; margin-bottom: 5px;">
+                Ready for Collection
+              </span>
+              <div style="font-size: 0.75rem; color: #64748b; margin-bottom: 5px;">
+                SN: {{req.serial_numbers || 'N/A'}}
+              </div>
+              <button (click)="confirmCollection(req)" 
+                      style="background-color: #22c55e; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.75rem; font-weight: bold; width: 100%; margin-bottom: 5px;">
+                Confirm Received
+              </button>
+            </div>
+
+            <div *ngIf="req.status === 'COLLECTED'">
+              <span style="background-color: #dcfce7; color: #166534; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem; display: block; margin-bottom: 5px;">
+                Collected
+              </span>
+              <button (click)="returnItems(req.id!)" 
+                      style="background-color: #f59e0b; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.75rem; font-weight: bold; width: 100%;">
+                Return Items
+              </button>
+            </div>
+
+            <span *ngIf="req.status === 'PENDING_RETURN_VERIFICATION'" 
+                  style="background-color: #fef3c7; color: #92400e; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem;">
+              Return Pending
+            </span>
+
+            <span *ngIf="req.status === 'RETURNED'" 
+                  style="background-color: #dcfce7; color: #166534; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem;">
+              Returned to Stock
+            </span>
+
+            <span *ngIf="req.status === 'RETURNED_DAMAGED'" 
+                  style="background-color: #fee2e2; color: #991b1b; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem;">
+              Returned (Damaged)
+            </span>
+
+            <span *ngIf="req.status === 'COMPLETED'" 
+                  style="background-color: #dcfce7; color: #166534; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem;">
+              Completed
+            </span>
+
+            <span *ngIf="req.status === 'ISSUED'" 
+                  style="background-color: #dcfce7; color: #166534; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem;">
+              Issued
+            </span>
+
+            <span *ngIf="req.status === 'REJECTED'" 
+                  style="background-color: #fee2e2; color: #991b1b; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem;">
+              Rejected
+            </span>
+
+            <div *ngIf="req.status === 'PENDING_CLERK' || req.status === 'PENDING_HOD' || req.status === 'PENDING_SUPER_HEAD' || req.status === 'FORWARDED_TO_HOD' || req.status === 'APPROVED' || req.status === 'ON_HOLD'">
+              <span style="color: #94a3b8; font-style: italic; display: block; margin-bottom: 5px;">
+                In Progress
+              </span>
+              <button (click)="cancelRequest(req.id!)" 
+                      style="background-color: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.75rem; font-weight: bold; width: 100%;">
+                Cancel Request
+              </button>
+            </div>
+          </td>
+
+          <td>
+            <button mat-icon-button color="primary" (click)="viewHistory(req)" matTooltip="View Audit Trail">
+              <mat-icon>history</mat-icon>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    
+    <div *ngIf="requests.length === 0" style="padding: 20px; text-align: center; color: #94a3b8;">
+      No Requests Found.
+    </div>
+  </div>
+</div>

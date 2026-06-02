@@ -1,0 +1,96 @@
+@import '../../../../styles.scss';
+
+.sidenav-container {
+  height: 100%;
+}
+
+.sidenav {
+  width: 250px;
+  background-color: #ffffff !important;
+  border-right: 1px solid #dee2e6;
+  box-shadow: 2px 0 5px rgba(0,0,0,0.02);
+  
+  .mat-nav-list {
+    padding-top: 0;
+  }
+}
+
+.sidenav-header {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  padding-left: 16px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  background-color: #ffffff;
+  color: #0056b3;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.menu-section-header {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #6c757d;
+  font-weight: 700;
+  padding-left: 16px;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  letter-spacing: 0.05em;
+}
+
+.mat-toolbar.mat-primary {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background-color: #ffffff !important;
+  color: #212529;
+  border-bottom: 1px solid #dee2e6;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.user-name {
+  font-size: 14px;
+  margin-right: 16px;
+  color: #495057;
+  font-weight: 500;
+}
+
+.content-container {
+  padding: 0;
+  min-height: calc(100vh - 64px);
+  background-color: #f8f9fa;
+}
+
+// Nav items and text colors for light theme
+::ng-deep { 
+  .mat-mdc-nav-list .mat-mdc-list-item .mdc-list-item__primary-text, 
+  .mat-mdc-nav-list .mat-mdc-list-item .mat-icon { 
+    color: #495057 !important ; 
+    --mdc-list-item-label-text-color: #495057 !important ; 
+  } 
+
+  .active-link  { 
+    background-color: #e7f1ff !important ; 
+    border-left: 4px solid #0056b3 !important ; 
+    
+    .mdc-list-item__primary-text, .mat-icon { 
+      font-weight: 700 !important ; 
+      color: #0056b3 !important ; 
+    } 
+  } 
+
+  .logout-item {
+    margin-top: 2rem;
+    .mat-icon, .mdc-list-item__primary-text {
+      color: #dc3545 !important;
+    }
+  }
+
+  mat-divider {
+    border-top-color: #dee2e6 !important;
+  }
+}

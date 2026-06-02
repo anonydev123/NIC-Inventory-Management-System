@@ -1,0 +1,70 @@
+.form-and-table {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 16px;
+}
+
+.create-user-card,
+.user-list-card {
+  width: 100%;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.submit-button {
+  margin-top: 8px;
+}
+
+.spinner {
+  margin-right: 8px;
+}
+
+.table-header {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+
+.search-field {
+  width: 280px;
+  max-width: 100%;
+}
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.user-table {
+  min-width: 800px;
+}
+
+.status-chip {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  background-color: rgba(56, 142, 60, 0.1);
+  color: #388e3c;
+}
+
+.status-chip.inactive {
+  background-color: rgba(211, 47, 47, 0.1);
+  color: #d32f2f;
+}
+
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px 0;
+}
+
+@media (max-width: 1024px) {
+  .form-and-table {
+    grid-template-columns: 1fr;
+  }
+}
+

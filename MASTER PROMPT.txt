@@ -1,0 +1,984 @@
+Master Prompt: Inventory Management System Development
+System Overview
+You are tasked with building a comprehensive Role-Based Inventory Management System with real-time request tracking, approval workflows, and complete transaction auditing. The system features a four-tier hierarchical structure with role-specific interfaces and functionalities.
+
+Technical Stack Requirements
+Backend
+
+Framework: Django 4.2+ with Django REST Framework (DRF)
+Database: PostgreSQL 14+
+Authentication: Django REST Framework JWT (djangorestframework-simplejwt)
+Additional Libraries:
+
+django-cors-headers (for Angular integration)
+django-filter (for advanced filtering)
+celery + redis (for async tasks like notifications)
+reportlab or openpyxl (for report generation)
+
+
+
+Frontend
+
+Framework: Angular 16+
+UI Library: Angular Material or PrimeNG
+State Management: NgRx or RxJS with Services
+HTTP Client: Angular HttpClient with Interceptors
+Additional Libraries:
+
+Angular Router with Guards
+ngx-toastr (notifications)
+file-saver (for CSV/Excel downloads)
+
+
+
+Infrastructure
+
+API Architecture: RESTful API
+Real-time Updates: WebSockets (Django Channels) or HTTP polling
+File Storage: Local/AWS S3 for document storage
+
+
+Database Schema (Django Models)
+1. User Management
+python# models.py
+
+from django.contrib.auth.models import AbstractUser
+from django.db import models
+from django.core.validators import MinValueValidator
+
+class UserRole(models.TextChoices):
+    SUPER_HEAD = 'SUPER_HEAD', 'Super Head'
+    HOD = 'HOD', 'Head of Department'
+    WORKER = 'WORKER', 'Worker'
+    CLERK = 'CLERK', 'Clerk'
+
+class User(AbstractUser):
+    """Extended User model with role-based authentication"""
+    role = models.CharField(
+        max_length=20,
+        choices=UserRole.choices,
+        default=UserRole.WORKER
+    )
+    employee_id = models.CharField(max_length=50, unique=True)
+    department = models.CharField(max_length=100, blank=True)
+    phone_number = models.CharField(max_length=15, blank=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'users'
+        indexes = [
+            models.Index(fields=['role', 'is_active']),
+            models.Index(fields=['employee_id']),
+        ]
+
+    def __str__(self):
+        return f"{self.get_full_name()} ({self.get_role_display()})"
+2. Inventory Management
+pythonclass InventoryCategory(models.Model):
+    """Categories for inventory items"""
+    name = models.CharField(max_length=100, unique=True)
+    description = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        db_table = 'inventory_categories'
+        verbose_name_plural = 'Inventory Categories'
+
+class InventoryItem(models.Model):
+    """Main inventory items table"""
+    item_name = models.CharField(max_length=200)
+    category = models.ForeignKey(
+        InventoryCategory,
+        on_delete=models.PROTECT,
+        related_name='items'
+    )
+    description = models.TextField(blank=True)
+    unit_of_measurement = models.CharField(max_length=50)  # e.g., 'units', 'reams', 'boxes'
+    current_stock = models.IntegerField(
+        default=0,
+        validators=[MinValueValidator(0)]
+    )
+    minimum_stock_level = models.IntegerField(default=10)
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name='created_items'
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'inventory_items'
+        unique_together = [['item_name', 'category']]
+        indexes = [
+            models.Index(fields=['item_name']),
+            models.Index(fields=['current_stock']),
+        ]
+
+    def __str__(self):
+        return f"{self.item_name} - {self.current_stock} {self.unit_of_measurement}"
+
+class StockHistory(models.Model):
+    """Track all stock changes"""
+    ACTION_CHOICES = [
+        ('ADD', 'Stock Added'),
+        ('REMOVE', 'Stock Removed'),
+        ('ADJUST', 'Stock Adjusted'),
+        ('REQUEST_APPROVED', 'Request Approved'),
+    ]
+    
+    item = models.ForeignKey(
+        InventoryItem,
+        on_delete=models.CASCADE,
+        related_name='stock_history'
+    )
+    action = models.CharField(max_length=20, choices=ACTION_CHOICES)
+    quantity_changed = models.IntegerField()
+    previous_stock = models.IntegerField()
+    new_stock = models.IntegerField()
+    performed_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+    notes = models.TextField(blank=True)
+    timestamp = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'stock_history'
+        ordering = ['-timestamp']
+        indexes = [
+            models.Index(fields=['-timestamp']),
+            models.Index(fields=['item', '-timestamp']),
+        ]
+3. Request Workflow System
+pythonclass RequestStatus(models.TextChoices):
+    PENDING_CLERK = 'PENDING_CLERK', 'Pending Clerk Approval'
+    APPROVED_CLERK = 'APPROVED_CLERK', 'Approved by Clerk'
+    PENDING_HOD = 'PENDING_HOD', 'Pending HOD Approval'
+    APPROVED_HOD = 'APPROVED_HOD', 'Approved by HOD'
+    PENDING_SUPER_HEAD = 'PENDING_SUPER_HEAD', 'Pending Super Head Approval'
+    APPROVED = 'APPROVED', 'Fully Approved'
+    DELIVERED = 'DELIVERED', 'Delivered'
+    REJECTED = 'REJECTED', 'Rejected'
+    CANCELLED = 'CANCELLED', 'Cancelled'
+
+class ItemRequest(models.Model):
+    """Main request table for inventory items"""
+    request_number = models.CharField(max_length=50, unique=True)
+    requester = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='item_requests'
+    )
+    status = models.CharField(
+        max_length=30,
+        choices=RequestStatus.choices,
+        default=RequestStatus.PENDING_CLERK
+    )
+    priority = models.CharField(
+        max_length=10,
+        choices=[('LOW', 'Low'), ('MEDIUM', 'Medium'), ('HIGH', 'High')],
+        default='MEDIUM'
+    )
+    notes = models.TextField(blank=True)
+    rejection_reason = models.TextField(blank=True)
+    
+    # Timestamps
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    delivered_at = models.DateTimeField(null=True, blank=True)
+    
+    class Meta:
+        db_table = 'item_requests'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['status', '-created_at']),
+            models.Index(fields=['requester', '-created_at']),
+            models.Index(fields=['request_number']),
+        ]
+
+    def __str__(self):
+        return f"Request #{self.request_number} - {self.get_status_display()}"
+
+    def save(self, *args, **kwargs):
+        if not self.request_number:
+            # Generate unique request number
+            from django.utils import timezone
+            timestamp = timezone.now().strftime('%Y%m%d%H%M%S')
+            self.request_number = f"REQ-{timestamp}-{self.requester.id}"
+        super().save(*args, **kwargs)
+
+class RequestItem(models.Model):
+    """Items within each request"""
+    request = models.ForeignKey(
+        ItemRequest,
+        on_delete=models.CASCADE,
+        related_name='items'
+    )
+    inventory_item = models.ForeignKey(
+        InventoryItem,
+        on_delete=models.PROTECT,
+        related_name='request_items'
+    )
+    quantity_requested = models.IntegerField(validators=[MinValueValidator(1)])
+    quantity_approved = models.IntegerField(null=True, blank=True)
+    
+    class Meta:
+        db_table = 'request_items'
+        unique_together = [['request', 'inventory_item']]
+
+    def __str__(self):
+        return f"{self.inventory_item.item_name} x {self.quantity_requested}"
+
+class ApprovalLog(models.Model):
+    """Complete audit trail of all approvals"""
+    request = models.ForeignKey(
+        ItemRequest,
+        on_delete=models.CASCADE,
+        related_name='approval_logs'
+    )
+    approver = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+    approver_role = models.CharField(max_length=20, choices=UserRole.choices)
+    action = models.CharField(
+        max_length=20,
+        choices=[
+            ('APPROVED', 'Approved'),
+            ('REJECTED', 'Rejected'),
+            ('FORWARDED', 'Forwarded'),
+        ]
+    )
+    comments = models.TextField(blank=True)
+    previous_status = models.CharField(max_length=30)
+    new_status = models.CharField(max_length=30)
+    timestamp = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        db_table = 'approval_logs'
+        ordering = ['timestamp']
+        indexes = [
+            models.Index(fields=['request', 'timestamp']),
+        ]
+
+    def __str__(self):
+        return f"{self.approver_role} - {self.action} at {self.timestamp}"
+4. Notification System
+pythonclass Notification(models.Model):
+    """Real-time notifications for users"""
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='notifications'
+    )
+    title = models.CharField(max_length=200)
+    message = models.TextField()
+    notification_type = models.CharField(
+        max_length=30,
+        choices=[
+            ('REQUEST_CREATED', 'Request Created'),
+            ('REQUEST_APPROVED', 'Request Approved'),
+            ('REQUEST_REJECTED', 'Request Rejected'),
+            ('STOCK_LOW', 'Stock Low'),
+            ('REQUEST_DELIVERED', 'Request Delivered'),
+        ]
+    )
+    related_request = models.ForeignKey(
+        ItemRequest,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True
+    )
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        db_table = 'notifications'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['user', 'is_read', '-created_at']),
+        ]
+
+Django Backend Architecture
+API Endpoints Structure
+python# urls.py structure
+
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+
+# Authentication
+POST   /api/auth/login/
+POST   /api/auth/logout/
+POST   /api/auth/refresh/
+GET    /api/auth/user/
+
+# User Management
+GET    /api/users/
+GET    /api/users/{id}/
+POST   /api/users/
+PUT    /api/users/{id}/
+DELETE /api/users/{id}/
+
+# Inventory Management
+GET    /api/inventory/items/
+GET    /api/inventory/items/{id}/
+POST   /api/inventory/items/              # Clerk only
+PUT    /api/inventory/items/{id}/         # Clerk only
+DELETE /api/inventory/items/{id}/         # Clerk only
+GET    /api/inventory/items/{id}/history/
+GET    /api/inventory/categories/
+POST   /api/inventory/stock/add/          # Clerk only
+
+# Request Management
+GET    /api/requests/                     # Role-based filtering
+GET    /api/requests/{id}/
+POST   /api/requests/                     # Worker creates
+PUT    /api/requests/{id}/
+DELETE /api/requests/{id}/                # Requester can cancel
+POST   /api/requests/{id}/approve/        # Role-based approval
+POST   /api/requests/{id}/reject/
+GET    /api/requests/{id}/timeline/       # Approval history
+POST   /api/requests/{id}/deliver/        # Mark as delivered
+
+# Reports & Analytics (Super Head)
+GET    /api/reports/transactions/         # Downloadable
+GET    /api/reports/inventory-summary/
+GET    /api/reports/request-analytics/
+GET    /api/reports/export/               # CSV/Excel export
+
+# Notifications
+GET    /api/notifications/
+PUT    /api/notifications/{id}/mark-read/
+POST   /api/notifications/mark-all-read/
+Django Views/ViewSets Requirements
+python# Key ViewSet features to implement
+
+class ItemRequestViewSet(viewsets.ModelViewSet):
+    """
+    - Override get_queryset() for role-based filtering:
+      * Worker: Only their own requests
+      * Clerk: All pending clerk approval + all requests
+      * HOD: All pending HOD approval + all requests
+      * Super Head: All requests
+    
+    - Custom actions:
+      * @action approve_request()
+      * @action reject_request()
+      * @action deliver_request()
+      * @action get_timeline()
+    
+    - Automatic status transitions based on role
+    - Create approval logs on each action
+    - Send notifications to relevant users
+    - Update inventory stock on delivery
+    """
+
+class InventoryItemViewSet(viewsets.ModelViewSet):
+    """
+    - Clerk-only create/update/delete
+    - All roles can view
+    - Track stock changes in StockHistory
+    - Alert on low stock levels
+    """
+
+class ReportViewSet(viewsets.ViewSet):
+    """
+    - Super Head only access
+    - Generate reports with filters:
+      * Date range
+      * Requester
+      * Item type
+      * Status
+      * Department
+    
+    - Export formats: CSV, Excel, PDF
+    - Include complete transaction details
+    """
+Permission Classes
+python# permissions.py
+
+from rest_framework import permissions
+
+class IsSuperHead(permissions.BasePermission):
+    def has_permission(self, request, view):
+        return request.user.role == 'SUPER_HEAD'
+
+class IsHOD(permissions.BasePermission):
+    def has_permission(self, request, view):
+        return request.user.role in ['HOD', 'SUPER_HEAD']
+
+class IsClerk(permissions.BasePermission):
+    def has_permission(self, request, view):
+        return request.user.role in ['CLERK', 'SUPER_HEAD']
+
+class CanApproveRequest(permissions.BasePermission):
+    """Role-based approval permissions"""
+    def has_object_permission(self, request, view, obj):
+        user_role = request.user.role
+        request_status = obj.status
+        
+        # Clerk approves PENDING_CLERK
+        if user_role == 'CLERK' and request_status == 'PENDING_CLERK':
+            return True
+        
+        # HOD approves PENDING_HOD
+        if user_role == 'HOD' and request_status == 'PENDING_HOD':
+            return True
+        
+        # Super Head approves PENDING_SUPER_HEAD
+        if user_role == 'SUPER_HEAD' and request_status == 'PENDING_SUPER_HEAD':
+            return True
+        
+        return False
+```
+
+---
+
+## Angular Frontend Architecture
+
+### Module Structure
+```
+src/app/
+├── core/
+│   ├── guards/
+│   │   ├── auth.guard.ts
+│   │   ├── role.guard.ts
+│   ├── interceptors/
+│   │   ├── 
+│   │   ├── error.interceptor.ts
+│   ├── services/
+│   │   ├── auth.service.ts
+│   │   ├── notification.service.ts
+│   ├── models/
+│   │   ├── user.model.ts
+│   │   ├── request.model.ts
+│   │   ├── inventory.model.ts
+│
+├── features/
+│   ├── auth/
+│   │   ├── role-selection/
+│   │   ├── login/
+│   │   ├── logout/
+│   │
+│   ├── worker/
+│   │   ├── dashboard/
+│   │   ├── create-request/
+│   │   ├── my-requests/
+│   │   ├── request-details/
+│   │
+│   ├── clerk/
+│   │   ├── dashboard/
+│   │   ├── pending-approvals/
+│   │   ├── inventory-management/
+│   │   ├── add-stock/
+│   │   ├── all-requests/
+│   │
+│   ├── hod/
+│   │   ├── dashboard/
+│   │   ├── pending-approvals/
+│   │   ├── request-review/
+│   │   ├── team-requests/
+│   │
+│   ├── super-head/
+│   │   ├── dashboard/
+│   │   ├── analytics/
+│   │   ├── all-transactions/
+│   │   ├── reports/
+│   │   ├── user-management/
+│   │   ├── system-overview/
+│   │
+│   ├── shared/
+│   │   ├── components/
+│   │   │   ├── request-timeline/
+│   │   │   ├── approval-card/
+│   │   │   ├── inventory-card/
+│   │   │   ├── status-badge/
+│   │   ├── pipes/
+│   │   ├── directives/
+│
+├── app-routing.module.ts
+├── app.component.ts
+Routing Configuration
+typescript// app-routing.module.ts
+
+const routes: Routes = [
+  {
+    path: '',
+    component: RoleSelectionComponent
+  },
+  {
+    path: 'login',
+    component: LoginComponent
+  },
+  {
+    path: 'worker',
+    canActivate: [AuthGuard, RoleGuard],
+    data: { role: 'WORKER' },
+    loadChildren: () => import('./features/worker/worker.module').then(m => m.WorkerModule)
+  },
+  {
+    path: 'clerk',
+    canActivate: [AuthGuard, RoleGuard],
+    data: { role: 'CLERK' },
+    loadChildren: () => import('./features/clerk/clerk.module').then(m => m.ClerkModule)
+  },
+  {
+    path: 'hod',
+    canActivate: [AuthGuard, RoleGuard],
+    data: { role: 'HOD' },
+    loadChildren: () => import('./features/hod/hod.module').then(m => m.HodModule)
+  },
+  {
+    path: 'super-head',
+    canActivate: [AuthGuard, RoleGuard],
+    data: { role: 'SUPER_HEAD' },
+    loadChildren: () => import('./features/super-head/super-head.module').then(m => m.SuperHeadModule)
+  },
+  {
+    path: '**',
+    redirectTo: ''
+  }
+];
+Key Services
+typescript// auth.service.ts
+export class AuthService {
+  // Methods needed:
+  // - login(email: string, password: string, role: UserRole)
+  // - logout()
+  // - getCurrentUser()
+  // - getToken()
+  // - refreshToken()
+  // - isAuthenticated()
+  // - hasRole(role: UserRole)
+}
+
+// request.service.ts
+export class RequestService {
+  // Methods needed:
+  // - getMyRequests()
+  // - getPendingApprovals()
+  // - getAllRequests()
+  // - createRequest(request: CreateRequestDto)
+  // - approveRequest(id: string, comments: string)
+  // - rejectRequest(id: string, reason: string)
+  // - getRequestTimeline(id: string)
+  // - markAsDelivered(id: string)
+  // - getRequestDetails(id: string)
+}
+
+// inventory.service.ts
+export class InventoryService {
+  // Methods needed:
+  // - getInventoryItems()
+  // - getItemById(id: string)
+  // - addInventoryItem(item: CreateInventoryDto)
+  // - updateInventoryItem(id: string, item: UpdateInventoryDto)
+  // - addStock(itemId: string, quantity: number)
+  // - getStockHistory(itemId: string)
+  // - searchItems(query: string)
+}
+
+// report.service.ts
+export class ReportService {
+  // Methods needed:
+  // - getTransactionReport(filters: ReportFilters)
+  // - exportToExcel(data: any[], filename: string)
+  // - exportToCSV(data: any[], filename: string)
+  // - getAnalytics()
+  // - getInventorySummary()
+}
+```
+
+---
+
+## Component-Specific Requirements
+
+### 1. Role Selection Page (Landing Page)
+```
+UI Elements:
+- Four large, visually distinct cards for each role
+- Each card shows: Role name, icon, brief description
+- On click: Store selected role, navigate to /login with role parameter
+
+Technical:
+- No authentication required
+- Simple routing logic
+- Responsive grid layout
+```
+
+### 2. Login Component
+```
+UI Elements:
+- Email input field
+- Password input field
+- Remember me checkbox
+- Login button
+- Role indicator (from selection)
+
+Technical:
+- Form validation
+- JWT token storage in localStorage
+- Role-based redirect after login:
+  * WORKER → /worker/dashboard
+  * CLERK → /clerk/dashboard
+  * HOD → /hod/dashboard
+  * SUPER_HEAD → /super-head/dashboard
+- Error handling and display
+```
+
+### 3. Worker Dashboard
+```
+Features:
+- "Create New Request" button
+- List of my requests with status indicators
+- Quick stats: Pending, Approved, Delivered
+- Search and filter requests
+- Real-time status updates
+
+Request Details View:
+- Request timeline showing approval flow
+- Current status with visual indicator
+- Items requested with quantities
+- Approval logs with timestamps
+- Who is currently reviewing
+- Estimated delivery (if approved)
+```
+
+### 4. Clerk Dashboard
+```
+Features:
+- Pending approvals list (high priority)
+- Inventory management section
+- "Add New Item" button
+- "Add Stock" functionality
+- Search inventory
+- Low stock alerts
+- All requests view
+
+Approval Interface:
+- Request details modal
+- Stock availability check
+- Approve/Reject buttons
+- Comment field (required for rejection)
+- Automatic stock reservation on approval
+- Forward to HOD on approval
+
+Inventory Management:
+- Add new items with categories
+- Update stock levels
+- View stock history
+- Set minimum stock alerts
+```
+
+### 5. HOD Dashboard
+```
+Features:
+- Pending approvals from clerk
+- Department-wise request overview
+- Team member request history
+- Analytics dashboard
+
+Approval Interface:
+- Review clerk-approved requests
+- View complete request details
+- Approve/Reject with comments
+- Forward to Super Head on approval
+- Return to clerk if modifications needed
+```
+
+### 6. Super Head Dashboard
+```
+Features (Most Comprehensive):
+- System-wide overview
+- All transactions view
+- Complete request history
+- User management
+- Reports and analytics
+- Real-time inventory status
+- Department-wise breakdown
+
+Reports Section:
+- Date range selector
+- Export options (CSV, Excel, PDF)
+- Filters:
+  * By requester
+  * By item type
+  * By status
+  * By date range
+  * By department
+- Downloadable reports with:
+  * Request number
+  * Requester name & employee ID
+  * Items & quantities
+  * Request date & time
+  * Approval timestamps by each role
+  * Delivery date & time
+  * Complete approval chain
+
+Final Approval Interface:
+- Review HOD-approved requests
+- Complete transaction history
+- Final approve/reject authority
+- Mark as delivered
+- Delivery confirmation
+```
+
+### 7. Request Timeline Component (Shared)
+```
+Visual Flow:
+1. Request Created (Worker) ✓
+2. Clerk Review → [Approved/Rejected]
+3. HOD Review → [Approved/Rejected]
+4. Clerk Update → [Completed]
+5. Super Head Review → [Approved/Rejected]
+6. Delivered ✓
+
+Each step shows:
+- Status icon (pending/approved/rejected)
+- Approver name
+- Timestamp
+- Comments if any
+- Current active step highlighted
+```
+
+---
+
+## Workflow Implementation Logic
+
+### Request Approval Flow (State Machine)
+```
+State Transitions:
+1. PENDING_CLERK (created)
+   ↓ (Clerk approves + stock available)
+2. APPROVED_CLERK
+   ↓ (Forwarded to HOD)
+3. PENDING_HOD
+   ↓ (HOD approves)
+4. APPROVED_HOD
+   ↓ (Forwarded back to Clerk for update)
+5. PENDING_SUPER_HEAD (Clerk forwards to Super Head)
+   ↓ (Super Head approves)
+6. APPROVED
+   ↓ (Marked as delivered)
+7. DELIVERED (Final state)
+
+Alternative Paths:
+- Any approval stage → REJECTED (with reason)
+- Worker can CANCEL only if PENDING_CLERK
+Backend Business Logic Requirements
+python# Approval logic pseudocode
+
+def approve_request(request_id, approver):
+    request = get_request(request_id)
+    
+    # Validation
+    if approver.role == 'CLERK' and request.status == 'PENDING_CLERK':
+        # Check stock availability
+        for item in request.items:
+            if item.inventory_item.current_stock < item.quantity_requested:
+                raise InsufficientStockError
+        
+        # Update status
+        request.status = 'APPROVED_CLERK'
+        
+        # Create approval log
+        create_approval_log(request, approver, 'APPROVED')
+        
+        # Forward to HOD
+        request.status = 'PENDING_HOD'
+        notify_hods(request)
+        
+    elif approver.role == 'HOD' and request.status == 'PENDING_HOD':
+        request.status = 'APPROVED_HOD'
+        create_approval_log(request, approver, 'APPROVED')
+        
+        # Send back to clerk for update
+        notify_clerks(request)
+        
+    elif approver.role == 'CLERK' and request.status == 'APPROVED_HOD':
+        # Clerk forwards to Super Head
+        request.status = 'PENDING_SUPER_HEAD'
+        create_approval_log(request, approver, 'FORWARDED')
+        notify_super_heads(request)
+        
+    elif approver.role == 'SUPER_HEAD' and request.status == 'PENDING_SUPER_HEAD':
+        request.status = 'APPROVED'
+        create_approval_log(request, approver, 'APPROVED')
+        
+        # Deduct inventory
+        for item in request.items:
+            update_stock(item.inventory_item, -item.quantity_requested)
+            create_stock_history(item, 'REQUEST_APPROVED')
+        
+        notify_requester(request)
+    
+    request.save()
+```
+
+---
+
+## UI/UX Guidelines
+
+### Role-Based Themes
+```
+Worker:
+- Primary color: Blue (#2196F3)
+- Focus: Clean, simple interface
+- Key actions: Create request, view status
+
+Clerk:
+- Primary color: Green (#4CAF50)
+- Focus: Action-oriented, inventory-centric
+- Key actions: Approve/reject, manage stock
+
+HOD:
+- Primary color: Orange (#FF9800)
+- Focus: Review and oversight
+- Key actions: Approve/reject, team monitoring
+
+Super Head:
+- Primary color: Purple (#9C27B0)
+- Focus: Complete visibility, analytics
+- Key actions: Final approval, reports, system management
+Responsive Design Requirements
+
+Mobile-friendly (768px and below)
+Tablet-optimized (768px - 1024px)
+Desktop-optimized (1024px+)
+Touch-friendly buttons and inputs
+Accessible (WCAG 2.1 AA compliance)
+
+
+Real-Time Features
+Notification System
+typescript// Implement real-time notifications for:
+- New request created (notify Clerk)
+- Request approved at any stage (notify requester)
+- Request rejected (notify requester with reason)
+- Request delivered (notify requester)
+- Low stock alert (notify Clerk and Super Head)
+- Request assigned for approval (notify respective role)
+
+// Implementation options:
+1. WebSocket connection using Django Channels
+2. HTTP polling every 30 seconds
+3. Push notifications (optional enhancement)
+```
+
+---
+
+## Security Requirements
+
+### Authentication & Authorization
+- JWT-based authentication with refresh tokens
+- Role-based access control (RBAC) at API level
+- Route guards in Angular for all protected routes
+- Token expiration handling (15min access, 7-day refresh)
+- Secure password storage (Django's PBKDF2)
+
+### Data Validation
+- Server-side validation for all inputs
+- Client-side validation for UX
+- SQL injection prevention (use Django ORM)
+- XSS prevention (Angular sanitization)
+- CSRF protection (Django middleware)
+
+---
+
+## Testing Requirements
+
+### Backend Tests
+- Unit tests for models and business logic
+- Integration tests for API endpoints
+- Permission tests for role-based access
+- Workflow tests for approval state machine
+
+### Frontend Tests
+- Component unit tests (Jasmine/Karma)
+- Service tests with mocked HTTP
+- E2E tests for critical workflows (Cypress/Protractor)
+- Route guard tests
+
+---
+
+## Deployment Considerations
+
+### Environment Configuration
+```
+Development:
+- Debug mode enabled
+- SQLite or PostgreSQL
+- CORS allowed for localhost:4200
+
+Production:
+- Debug mode disabled
+- PostgreSQL only
+- Secure CORS configuration
+- HTTPS enforced
+- Static files served via WhiteNoise or CDN
+```
+
+### Environment Variables
+```
+SECRET_KEY
+DATABASE_URL
+ALLOWED_HOSTS
+CORS_ALLOWED_ORIGINS
+JWT_SECRET_KEY
+EMAIL_HOST (for notifications)
+```
+
+---
+
+## Additional Features (Optional Enhancements)
+
+1. **Email Notifications**: Send email alerts for approvals/rejections
+2. **Advanced Analytics**: Charts for inventory trends, request patterns
+3. **Bulk Operations**: Bulk approve/reject requests
+4. **File Attachments**: Attach documents to requests
+5. **Request Comments**: Chat-like commenting on requests
+6. **Audit Logs**: Complete system activity logs
+7. **Dark Mode**: Theme switcher
+8. **Mobile App**: React Native or Flutter companion app
+9. **Barcode Scanning**: For inventory management
+10. **Predictive Analytics**: AI-based stock level recommendations
+
+---
+
+## Development Timeline Estimate
+```
+Phase 1 - Foundation (Week 1-2):
+- Database schema implementation
+- Authentication system
+- Basic CRUD operations
+
+Phase 2 - Core Features (Week 3-4):
+- Request workflow implementation
+- Approval state machine
+- Role-based UI development
+
+Phase 3 - Advanced Features (Week 5-6):
+- Reports and analytics
+- Notification system
+- Inventory management
+
+Phase 4 - Polish & Testing (Week 7-8):
+- UI/UX refinement
+- Comprehensive testing
+- Bug fixes and optimization
+
+Phase 5 - Deployment (Week 9):
+- Production setup
+- Documentation
+- User training materials
+Continue10:13 pmSuccess Criteria
+The system must:
+✅ Support 4 distinct role-based logins with different UIs
+✅ Implement complete approval workflow (Clerk → HOD → Clerk → Super Head)
+✅ Track every transaction with complete audit trail
+✅ Allow requesters to view real-time status of their requests
+✅ Enable Clerk to manage inventory (add/update items)
+✅ Provide Super Head with downloadable transaction reports
+✅ Show transparent flow to Super Head
+✅ Handle concurrent requests without data corruption
+✅ Be intuitive and user-friendly for non-technical users
+
+Begin development by setting up the Django project structure, creating these models, and implementing the authentication system. Then build the Angular frontend with the role selection and login flows. Proceed iteratively, testing each component before moving to the next.

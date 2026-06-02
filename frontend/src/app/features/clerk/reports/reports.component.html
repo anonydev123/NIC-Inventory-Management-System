@@ -1,0 +1,172 @@
+<div class="reports-container">
+  <div class="flex justify-between items-center mb-6">
+    <h2 class="page-title mb-0">Reports & Statistics</h2>
+    <div class="flex gap-4 items-center">
+      <mat-form-field appearance="outline" class="filter-selector">
+        <mat-label>Financial Year</mat-label>
+        <mat-select [(ngModel)]="selectedFY" (selectionChange)="onFilterChange()">
+          <mat-option *ngFor="let fy of financialYears" [value]="fy">{{fy}}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-selector">
+        <mat-label>Select Month</mat-label>
+        <mat-select [(ngModel)]="selectedMonth" (selectionChange)="onFilterChange()">
+          <mat-option *ngFor="let month of months" [value]="month.value">{{month.name}}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <button mat-raised-button color="primary" (click)="downloadCSV()" [disabled]="isLoading">
+        <mat-icon>download</mat-icon> Download FY Report (CSV)
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="isLoading" class="flex justify-center p-12">
+    <mat-spinner diameter="50"></mat-spinner>
+  </div>
+
+  <div *ngIf="!isLoading" class="grid grid-cols-1 gap-8">
+    <!-- Year-Wise Totals -->
+    <mat-card class="report-card mat-elevation-z4">
+      <mat-card-header>
+        <div class="flex justify-between items-center w-full">
+          <div>
+            <mat-card-title>Item Issuance Summary (Full FY)</mat-card-title>
+            <mat-card-subtitle>Total quantity issued per item in {{selectedFY}}</mat-card-subtitle>
+          </div>
+          <button mat-stroked-button color="primary" (click)="downloadPDF('year')">
+            <mat-icon>picture_as_pdf</mat-icon> Download PDF
+          </button>
+        </div>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">
+          <div class="table-wrapper">
+            <table class="w-full text-sm">
+              <thead class="bg-gray-100">
+                <tr>
+                  <th class="p-3 border text-left">Item Name</th>
+                  <th class="p-3 border text-left">Brand</th>
+                  <th class="p-3 border text-left">Category</th>
+                  <th class="p-3 border text-right">Total Issued</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of stats.year_wise_totals" class="hover:bg-gray-50">
+                  <td class="p-3 border">{{item.inventory_item__item_name}}</td>
+                  <td class="p-3 border">{{item.inventory_item__brand__name || '--'}}</td>
+                  <td class="p-3 border">{{item.inventory_item__category__name}}</td>
+                  <td class="p-3 border text-right font-bold">{{item.total_issued}}</td>
+                </tr>
+                <tr *ngIf="stats.year_wise_totals?.length === 0">
+                  <td colspan="4" class="p-6 text-center text-gray-500 italic">No data found for this period.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="chart-container" style="min-height: 300px;">
+            <canvas baseChart
+              [data]="yearChartData"
+              [options]="barChartOptions"
+              [type]="barChartType">
+            </canvas>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <div class="grid grid-cols-1 gap-8">
+      <!-- Month-Wise Usage -->
+      <mat-card class="report-card mat-elevation-z4">
+        <mat-card-header>
+          <div class="flex justify-between items-center w-full">
+            <mat-card-title>Monthly Usage Trends</mat-card-title>
+            <button mat-stroked-button color="primary" (click)="downloadPDF('month')">
+              <mat-icon>picture_as_pdf</mat-icon> Download PDF
+            </button>
+          </div>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">
+            <div class="table-wrapper">
+              <table class="w-full text-sm">
+                <thead class="bg-gray-100">
+                  <tr>
+                    <th class="p-3 border text-left">Month</th>
+                    <th class="p-3 border text-left">Item</th>
+                    <th class="p-3 border text-right">Issued</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of stats.month_wise_usage" class="hover:bg-gray-50">
+                    <td class="p-3 border">{{item.month | date:'MMMM yyyy'}}</td>
+                    <td class="p-3 border">{{item.inventory_item__item_name}}</td>
+                    <td class="p-3 border text-right">{{item.total_issued}}</td>
+                  </tr>
+                  <tr *ngIf="stats.month_wise_usage?.length === 0">
+                    <td colspan="3" class="p-6 text-center text-gray-500 italic">No data found.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="chart-container" style="min-height: 300px;">
+              <canvas baseChart
+                [data]="monthChartData"
+                [options]="barChartOptions"
+                [type]="barChartType">
+              </canvas>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Worker-Wise Usage -->
+      <mat-card class="report-card mat-elevation-z4">
+        <mat-card-header>
+          <div class="flex justify-between items-center w-full">
+            <mat-card-title>Usage by Employee</mat-card-title>
+            <button mat-stroked-button color="primary" (click)="downloadPDF('worker')">
+              <mat-icon>picture_as_pdf</mat-icon> Download PDF
+            </button>
+          </div>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">
+            <div class="table-wrapper">
+              <table class="w-full text-sm">
+                <thead class="bg-gray-100">
+                  <tr>
+                    <th class="p-3 border text-left">Employee</th>
+                    <th class="p-3 border text-left">Item</th>
+                    <th class="p-3 border text-right">Issued</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of stats.worker_wise_usage" class="hover:bg-gray-50">
+                    <td class="p-3 border">
+                      {{item.request__requester__first_name}} {{item.request__requester__last_name}}
+                      <div class="text-xs text-gray-500">(@{{item.request__requester__username}})</div>
+                    </td>
+                    <td class="p-3 border">{{item.inventory_item__item_name}}</td>
+                    <td class="p-3 border text-right">{{item.total_issued}}</td>
+                  </tr>
+                  <tr *ngIf="stats.worker_wise_usage?.length === 0">
+                    <td colspan="3" class="p-6 text-center text-gray-500 italic">No data found.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="chart-container" style="min-height: 300px;">
+              <canvas baseChart
+                [data]="workerChartData"
+                [options]="barChartOptions"
+                [type]="barChartType">
+              </canvas>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

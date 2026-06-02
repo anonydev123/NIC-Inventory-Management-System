@@ -1,0 +1,75 @@
+@import '../../../../../styles.scss';
+
+.user-management-container {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+
+  .header-section {
+    margin-bottom: 24px;
+    
+    .page-title {
+      font-size: 24px;
+      font-weight: 500;
+      color: $nic-blue;
+      margin: 0;
+    }
+
+    .page-subtitle {
+      color: #666;
+      margin: 4px 0 0;
+    }
+  }
+
+  .table-card {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+
+    .loading-shade {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.7);
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .table-container {
+      overflow-x: auto;
+      
+      .user-table {
+        width: 100%;
+        
+        th.mat-header-cell {
+          font-weight: 600;
+          color: #333;
+          background-color: #f8f9fa;
+          padding: 16px;
+        }
+
+        td.mat-cell {
+          padding: 16px;
+        }
+
+        .role-badge {
+          padding: 4px 12px;
+          border-radius: 16px;
+          font-size: 12px;
+          font-weight: 500;
+          text-transform: uppercase;
+
+          &.super_head { background-color: #e8f5e9; color: #2e7d32; }
+          &.hod { background-color: #e3f2fd; color: #1565c0; }
+          &.clerk { background-color: #fff3e0; color: #ef6c00; }
+          &.worker { background-color: #f3e5f5; color: #7b1fa2; }
+        }
+      }
+    }
+  }
+}

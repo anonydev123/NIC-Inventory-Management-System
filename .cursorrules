@@ -1,0 +1,286 @@
+# Inventory Management System - Project Standards
+
+## Project Overview
+This is a full-stack Inventory Management System with Django backend and Angular frontend. The system implements role-based access control with four distinct roles: Worker, Clerk, HOD, and Super Head.
+
+## Technology Stack
+
+### Backend
+- **Framework**: Django 4.2+ with Django REST Framework
+- **Database**: PostgreSQL 14+
+- **Authentication**: JWT (djangorestframework-simplejwt)
+- **Additional**: Celery + Redis, django-cors-headers, django-filter
+
+### Frontend
+- **Framework**: Angular 16+
+- **UI Library**: Angular Material
+- **State Management**: NgRx
+- **HTTP Client**: Angular HttpClient with Interceptors
+- **Notifications**: ngx-toastr
+
+## Code Standards
+
+### Django Backend
+
+#### Naming Conventions
+- **Models**: PascalCase (e.g., `InventoryItem`, `ItemRequest`)
+- **Views**: PascalCase with ViewSet suffix (e.g., `ItemRequestViewSet`)
+- **Serializers**: PascalCase with Serializer suffix (e.g., `ItemRequestSerializer`)
+- **URLs**: snake_case (e.g., `item_requests`, `approval_logs`)
+- **Files**: snake_case (e.g., `models.py`, `views.py`, `serializers.py`)
+
+#### Code Organization
+- Each app should have: `models.py`, `views.py`, `serializers.py`, `urls.py`, `admin.py`, `permissions.py`
+- Use ViewSets for API endpoints
+- Implement proper permission classes for role-based access
+- Always use transactions for operations that modify multiple models
+- Use select_related() and prefetch_related() for database query optimization
+
+#### API Design
+- Use RESTful conventions
+- Return consistent JSON responses
+- Include proper HTTP status codes
+- Implement pagination for list endpoints
+- Use filters, search, and ordering for list views
+
+#### Security
+- Always validate user permissions before allowing actions
+- Use Django's built-in security features (CSRF, XSS protection)
+- Never expose sensitive data in API responses
+- Validate all input data
+- Use parameterized queries (Django ORM handles this)
+
+### Angular Frontend
+
+#### Naming Conventions
+- **Components**: PascalCase (e.g., `DashboardComponent`, `LoginComponent`)
+- **Services**: PascalCase with Service suffix (e.g., `AuthService`, `RequestService`)
+- **Models/Interfaces**: PascalCase (e.g., `User`, `ItemRequest`)
+- **Files**: kebab-case (e.g., `dashboard.component.ts`, `auth.service.ts`)
+- **Selectors**: kebab-case (e.g., `app-dashboard`, `app-login`)
+
+#### Code Organization
+- Feature-based module structure
+- Core module for shared services, guards, interceptors
+- Shared module for reusable components
+- Lazy loading for feature modules
+- Services should be provided in root unless module-specific
+
+#### Component Structure
+- Use OnPush change detection strategy when possible
+- Implement OnInit, OnDestroy lifecycle hooks as needed
+- Use reactive forms for form handling
+- Keep components focused and single-purpose
+- Extract complex logic to services
+
+#### State Management
+- Use NgRx for complex state management
+- Use services with BehaviorSubject for simpler state
+- Keep state normalized and minimal
+
+#### Styling
+- Use SCSS for component styles
+- Follow Angular Material design guidelines
+- Implement role-based theme colors
+- Ensure responsive design (mobile-first approach)
+- Use CSS variables for theme colors
+
+## Database Standards
+
+### Models
+- Always include `created_at` and `updated_at` timestamps
+- Use appropriate field types and validators
+- Add database indexes for frequently queried fields
+- Use ForeignKey with appropriate on_delete behavior
+- Implement __str__ methods for all models
+
+### Migrations
+- Create migrations for all model changes
+- Never edit existing migrations
+- Test migrations on development database first
+
+## Testing Standards
+
+### Backend
+- Write unit tests for models and business logic
+- Write integration tests for API endpoints
+- Test permission classes thoroughly
+- Test workflow state transitions
+
+### Frontend
+- Write unit tests for components and services
+- Test route guards
+- Mock HTTP requests in service tests
+- Test form validation
+
+## Git Workflow
+
+### Branch Naming
+- `feature/` - New features
+- `bugfix/` - Bug fixes
+- `hotfix/` - Critical production fixes
+- `refactor/` - Code refactoring
+
+### Commit Messages
+- Use clear, descriptive commit messages
+- Start with verb (Add, Fix, Update, Remove, Refactor)
+- Include relevant issue/ticket numbers if applicable
+
+## Documentation
+
+### Code Comments
+- Document complex business logic
+- Add docstrings to all classes and methods
+- Explain "why" not "what" in comments
+- Keep comments up-to-date with code changes
+
+### API Documentation
+- Document all API endpoints
+- Include request/response examples
+- Document error responses
+- Use Django REST Framework's built-in documentation
+
+## Error Handling
+
+### Backend
+- Return appropriate HTTP status codes
+- Provide clear error messages
+- Log errors for debugging
+- Never expose sensitive information in error messages
+
+### Frontend
+- Handle errors gracefully
+- Show user-friendly error messages
+- Use toast notifications for user feedback
+- Log errors to console in development
+
+## Performance
+
+### Backend
+- Use database query optimization (select_related, prefetch_related)
+- Implement pagination for large datasets
+- Use caching where appropriate
+- Optimize serializers to avoid N+1 queries
+
+### Frontend
+- Implement lazy loading for routes
+- Use OnPush change detection
+- Optimize bundle size
+- Implement virtual scrolling for large lists
+
+## Security Best Practices
+
+1. **Authentication**: Always use JWT tokens, never store passwords in plain text
+2. **Authorization**: Implement role-based access control at both API and route levels
+3. **Input Validation**: Validate all user inputs on both client and server
+4. **CORS**: Configure CORS properly for production
+5. **Environment Variables**: Never commit secrets to version control
+6. **HTTPS**: Always use HTTPS in production
+
+## Role-Based Access Control
+
+### Worker
+- Can create and view their own requests
+- Cannot approve or manage inventory
+
+### Clerk
+- Can manage inventory (add/update items, add stock)
+- Can approve/reject requests at clerk level
+- Can view all requests
+- Can mark requests as delivered
+
+### HOD
+- Can approve/reject requests at HOD level
+- Can view all requests
+- Can view department analytics
+
+### Super Head
+- Full system access
+- Can manage users
+- Can view all reports and analytics
+- Can approve/reject at final level
+- Can export transaction reports
+
+## Workflow Implementation
+
+The approval workflow follows this state machine:
+1. PENDING_CLERK → APPROVED_CLERK → PENDING_HOD
+2. PENDING_HOD → APPROVED_HOD → PENDING_SUPER_HEAD
+3. PENDING_SUPER_HEAD → APPROVED → DELIVERED
+
+Any stage can transition to REJECTED with appropriate reason.
+
+## Code Review Checklist
+
+- [ ] Code follows naming conventions
+- [ ] Proper error handling implemented
+- [ ] Security checks in place
+- [ ] Tests written and passing
+- [ ] Documentation updated
+- [ ] No hardcoded values (use environment variables)
+- [ ] Database queries optimized
+- [ ] UI is responsive and accessible
+- [ ] Role-based permissions properly implemented
+
+## Development Workflow
+
+1. Create feature branch from main
+2. Implement feature following standards
+3. Write/update tests
+4. Update documentation
+5. Create pull request
+6. Code review
+7. Merge to main
+
+## Environment Setup
+
+### Backend
+- Python 3.10+
+- PostgreSQL 14+
+- Redis (for Celery)
+- Virtual environment required
+
+### Frontend
+- Node.js 18+
+- npm or yarn
+- Angular CLI 16+
+
+## Common Patterns
+
+### Django ViewSet Pattern
+```python
+class ItemViewSet(viewsets.ModelViewSet):
+    queryset = Model.objects.all()
+    serializer_class = ModelSerializer
+    permission_classes = [IsAuthenticated]
+    
+    def get_queryset(self):
+        # Role-based filtering
+        return super().get_queryset()
+    
+    @action(detail=True, methods=['post'])
+    def custom_action(self, request, pk=None):
+        # Custom action implementation
+        pass
+```
+
+### Angular Service Pattern
+```typescript
+@Injectable({ providedIn: 'root' })
+export class DataService {
+  private apiUrl = 'http://localhost:8000/api';
+  
+  constructor(private http: HttpClient) {}
+  
+  getData(): Observable<Data[]> {
+    return this.http.get<Data[]>(`${this.apiUrl}/data/`);
+  }
+}
+```
+
+## Notes
+- Always prioritize code clarity and maintainability
+- Follow DRY (Don't Repeat Yourself) principle
+- Keep functions and methods focused and small
+- Write self-documenting code
+- Regular refactoring is encouraged

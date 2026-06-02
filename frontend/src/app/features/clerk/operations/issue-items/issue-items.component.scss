@@ -1,0 +1,67 @@
+:host {
+  display: block;
+  padding: 24px;
+  background-color: #0d1117;
+  min-height: 100vh;
+  color: #c9d1d9;
+}
+
+.operation-container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 24px;
+  color: #f0f6fc;
+}
+
+.clerk-card {
+  background-color: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+
+  @media (min-width: 768px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.full-width {
+  width: 100%;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+::ng-deep {
+  .mat-form-field-appearance-outline .mat-form-field-outline {
+    color: #30363d !important;
+  }
+  .mat-form-field-appearance-outline.mat-focused .mat-form-field-outline-thick {
+    color: #58a6ff !important;
+  }
+  .mat-form-field-label {
+    color: #8b949e !important;
+  }
+  .mat-select-value {
+    color: #c9d1d9 !important;
+  }
+  .mat-select-arrow {
+    color: #8b949e !important;
+  }
+  .mat-input-element {
+    color: #c9d1d9 !important;
+  }
+}

@@ -1,0 +1,102 @@
+<div class="container">
+  <div class="header">
+    <div class="title-section">
+      <h2>Track Employee Applications</h2>
+      <p>Monitoring applications from your department</p>
+    </div>
+    <div class="search-box">
+      <input type="text" [(ngModel)]="searchText" placeholder="Search by App ID, Item or Requester...">
+      <button mat-icon-button disabled>
+        <mat-icon>search</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <mat-card class="table-card">
+    <div class="loading-shade" *ngIf="isLoading">
+      <mat-spinner></mat-spinner>
+    </div>
+
+    <table mat-table [dataSource]="filteredRequests" class="full-width-table">
+      <!-- ID Column -->
+      <ng-container matColumnDef="application_id">
+        <th mat-header-cell *matHeaderCellDef> Application ID </th>
+        <td mat-cell *matCellDef="let req"> 
+          <div class="font-bold text-blue-800">{{req.application_id}}</div>
+          <div class="text-[10px] text-gray-400 italic" *ngIf="req.reason">
+            "{{ (req.reason.length > 30) ? (req.reason | slice:0:30) + '...' : req.reason }}"
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Date Column -->
+      <ng-container matColumnDef="date">
+        <th mat-header-cell *matHeaderCellDef> Date </th>
+        <td mat-cell *matCellDef="let req"> {{req.created_at | date:'mediumDate'}} </td>
+      </ng-container>
+
+      <!-- Requester Column -->
+      <ng-container matColumnDef="requester">
+        <th mat-header-cell *matHeaderCellDef> Requester </th>
+        <td mat-cell *matCellDef="let req"> {{req.requester_name}} </td>
+      </ng-container>
+
+      <!-- Item Name Column -->
+      <ng-container matColumnDef="item_name">
+        <th mat-header-cell *matHeaderCellDef> Item(s) </th>
+        <td mat-cell *matCellDef="let req">
+          <div *ngFor="let item of req.items" class="text-xs mb-1">
+            {{item.item_name}} (Qty: {{item.quantity_requested}})
+          </div>
+          <div *ngIf="!req.items?.length">{{getItemSummary(req)}}</div>
+        </td>
+      </ng-container>
+
+      <!-- Quantity Column -->
+      <ng-container matColumnDef="quantity">
+        <th mat-header-cell *matHeaderCellDef> TOTAL </th>
+        <td mat-cell *matCellDef="let req"> 
+          <span class="font-bold text-slate-600">{{getTotalQty(req)}}</span>
+        </td>
+      </ng-container>
+
+      <!-- Status Column -->
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef> Status </th>
+        <td mat-cell *matCellDef="let req">
+          <span class="status-badge" [ngClass]="getStatusClass(req.status)">
+            {{getStatusLabel(req.status)}}
+          </span>
+          <div *ngIf="req.status === 'PENDING_RETURN_VERIFICATION' && req.serial_numbers" style="font-size: 0.7rem; color: #666; margin-top: 4px;">
+            SN: {{req.serial_numbers}}
+          </div>
+          <div *ngIf="req.status === 'PENDING_RETURN_VERIFICATION' && req.is_damaged" style="font-size: 0.7rem; color: #dc2626; font-weight: bold;">
+            ⚠️ DAMAGED
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Actions Column -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef> Actions </th>
+        <td mat-cell *matCellDef="let req">
+          <div class="flex items-center gap-2">
+            <button mat-icon-button color="accent" (click)="downloadSlip(req)" matTooltip="Download Issue Slip">
+              <mat-icon>picture_as_pdf</mat-icon>
+            </button>
+            <button mat-raised-button color="primary" *ngIf="req.status === 'PENDING_RETURN_VERIFICATION'" (click)="receiveReturn(req.id!)">
+              Receive Return
+            </button>
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell" colspan="6" *ngIf="!isLoading">No applications found for your department.</td>
+      </tr>
+    </table>
+  </mat-card>
+</div>

@@ -1,0 +1,48 @@
+<app-dashboard-layout title="Operations">
+  <div class="operation-container">
+    <mat-card class="nic-card">
+      <mat-card-header>
+        <mat-card-title>Receive Items (Add Stock)</mat-card-title>
+        <mat-icon mat-card-avatar color="primary">file_download</mat-icon>
+      </mat-card-header>
+      <mat-card-content>
+        <form [formGroup]="receiveForm" (ngSubmit)="onSubmit()">
+          
+          <div class="form-grid">
+            <!-- Select Item -->
+            <mat-form-field appearance="outline">
+              <mat-label>Select Item</mat-label>
+              <mat-select formControlName="item_id">
+                <mat-option *ngFor="let item of items" [value]="item.id">
+                  {{item.item_name}} (Current Stock: {{item.available_quantity}} {{item.unit}})
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="receiveForm.get('item_id')?.hasError('required')">Required</mat-error>
+            </mat-form-field>
+
+            <!-- Quantity -->
+            <mat-form-field appearance="outline">
+              <mat-label>Quantity Received</mat-label>
+              <input matInput type="number" formControlName="quantity">
+              <mat-error *ngIf="receiveForm.get('quantity')?.hasError('required')">Required</mat-error>
+              <mat-error *ngIf="receiveForm.get('quantity')?.hasError('min')">Min 1</mat-error>
+            </mat-form-field>
+          </div>
+
+          <!-- Notes -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Notes / Source</mat-label>
+            <textarea matInput formControlName="notes" rows="3" placeholder="e.g., Received from supplier X..."></textarea>
+          </mat-form-field>
+
+          <div class="form-actions">
+            <button mat-raised-button color="primary" type="submit" [disabled]="receiveForm.invalid || isLoading">
+              <mat-icon>save_alt</mat-icon> Receive Stock
+            </button>
+          </div>
+
+        </form>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</app-dashboard-layout>

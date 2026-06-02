@@ -1,0 +1,143 @@
+<div class="page-container">
+  <!-- Add User Form -->
+  <mat-card class="form-card mb-4">
+    <mat-card-header>
+      <mat-card-title>Add New Staff</mat-card-title>
+      <mat-card-subtitle>Create WORKER or CLERK accounts</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="userForm" (ngSubmit)="onSubmit()" class="user-form">
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Full Name</mat-label>
+            <input matInput formControlName="full_name" placeholder="Enter full name">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Email Address</mat-label>
+            <input matInput type="email" formControlName="email" placeholder="staff@nic.in">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Role</mat-label>
+            <mat-select formControlName="role">
+              <mat-option *ngFor="let role of roles" [value]="role.value">
+                {{ role.label }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <button mat-raised-button color="primary" type="submit" [disabled]="userForm.invalid || isCreating" class="submit-btn">
+            <mat-icon *ngIf="!isCreating">person_add</mat-icon>
+            <mat-spinner *ngIf="isCreating" diameter="20"></mat-spinner>
+            <span>{{ isCreating ? 'Creating...' : 'Add User' }}</span>
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Pending Approvals (if any) -->
+  <mat-card class="mb-4" *ngIf="pendingUsers.length > 0">
+    <mat-card-header>
+      <mat-card-title>Pending Registrations</mat-card-title>
+      <mat-card-subtitle>New user requests requiring HOD approval</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="table-container">
+        <table mat-table [dataSource]="pendingUsers" class="mat-elevation-z0">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Name</th>
+            <td mat-cell *matCellDef="let user">{{user.username}}</td>
+          </ng-container>
+          <ng-container matColumnDef="email">
+            <th mat-header-cell *matHeaderCellDef>Email</th>
+            <td mat-cell *matCellDef="let user">{{user.email}}</td>
+          </ng-container>
+          <ng-container matColumnDef="role">
+            <th mat-header-cell *matHeaderCellDef>Role</th>
+            <td mat-cell *matCellDef="let user">{{user.role}}</td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let user">PENDING</td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let user">
+              <button mat-raised-button color="primary" (click)="approveUser(user.id)">Approve</button>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Staff Directory -->
+  <mat-card class="table-card">
+    <mat-card-header>
+      <mat-card-title>Staff Directory</mat-card-title>
+      <mat-card-subtitle>All active department personnel</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="table-container">
+        <table mat-table [dataSource]="users" class="mat-elevation-z0">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Name</th>
+            <td mat-cell *matCellDef="let user">{{user.first_name}} {{user.last_name}}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="email">
+            <th mat-header-cell *matHeaderCellDef>Email</th>
+            <td mat-cell *matCellDef="let user">{{user.email}}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="role">
+            <th mat-header-cell *matHeaderCellDef>Role</th>
+            <td mat-cell *matCellDef="let user">
+              <span class="role-chip" [ngClass]="'role-' + user.role.toLowerCase()">
+                {{user.role}}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let user">
+              <span class="status-indicator" [class.active]="user.is_active">
+                {{user.is_active ? 'Active' : 'Inactive'}}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let user">
+              <div class="action-buttons">
+                <button mat-icon-button color="primary" (click)="editUser(user)" matTooltip="Edit Staff">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button 
+                        [color]="user.is_active ? 'warn' : 'accent'" 
+                        (click)="toggleUserStatus(user.id)"
+                        [matTooltip]="user.is_active ? 'Deactivate Staff' : 'Activate Staff'">
+                  <mat-icon>{{user.is_active ? 'person_off' : 'person_check'}}</mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell no-data-cell" colspan="5">
+              {{isLoading ? 'Loading...' : 'No users found.'}}
+            </td>
+          </tr>
+        </table>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

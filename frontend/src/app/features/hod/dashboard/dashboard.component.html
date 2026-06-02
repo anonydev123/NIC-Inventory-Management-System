@@ -1,0 +1,202 @@
+<div class="dashboard-container" *ngIf="currentUser">
+  <div class="dashboard-header-main mb-4 p-4 bg-white rounded shadow-sm flex items-center justify-between">
+    <h1 class="text-xl font-semibold text-gray-800 m-0">
+      {{ (currentUser.is_superuser || currentUser.role === 'ADMIN') ? 'Warehouse Inventory (Global View)' : 'Department Inventory' }}
+    </h1>
+    <div class="text-sm text-gray-500">
+      {{ today | date:'fullDate' }}
+    </div>
+  </div>
+
+  <div class="user-identity-strip">
+    <div class="user-welcome">
+      <mat-icon>account_circle</mat-icon>
+      <span>Welcome, <strong>{{ currentUser.full_name || currentUser.username }}</strong></span>
+    </div>
+    <div class="user-badges">
+      <span class="badge role">{{ currentUser.role }}</span>
+      <span class="badge dept" *ngIf="currentUser.department_name">
+        Dept: {{ currentUser.department_name }}
+      </span>
+    </div>
+  </div>
+
+  <div class="summary-cards">
+    <mat-card class="summary-card" routerLink="/hod-dashboard/requests">
+      <mat-card-header>
+        <mat-icon mat-card-avatar color="primary">assignment</mat-icon>
+        <mat-card-title>{{pendingApprovalsCount}}</mat-card-title>
+        <mat-card-subtitle>Pending Employee Requests</mat-card-subtitle>
+      </mat-card-header>
+      <div class="card-action-hint">Awaiting HOD Approval</div>
+      <mat-card-actions align="end">
+        <button mat-button color="primary">VIEW ALL</button>
+      </mat-card-actions>
+    </mat-card>
+
+    <mat-card class="summary-card" routerLink="/hod-dashboard/stock">
+      <mat-card-header>
+        <mat-icon mat-card-avatar color="accent">add_shopping_cart</mat-icon>
+        <mat-card-title>{{pendingStockRequestsCount}}</mat-card-title>
+        <mat-card-subtitle>Stock Addition Requests</mat-card-subtitle>
+      </mat-card-header>
+      <div class="card-action-hint">Awaiting HOD Verification</div>
+      <mat-card-actions align="end">
+        <button mat-button color="accent">VIEW ALL</button>
+      </mat-card-actions>
+    </mat-card>
+
+    <mat-card class="summary-card" routerLink="/hod-dashboard/inventory" *ngIf="currentUser.is_superuser || currentUser.role === 'ADMIN'">
+      <mat-card-header>
+        <mat-icon mat-card-avatar color="warn">inventory_2</mat-icon>
+        <mat-card-title>{{totalInventoryItems}}</mat-card-title>
+        <mat-card-subtitle>Warehouse Inventory Items</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-actions align="end">
+        <button mat-button color="warn">VIEW ALL</button>
+      </mat-card-actions>
+    </mat-card>
+
+    <mat-card class="summary-card" routerLink="/hod-dashboard/users" *ngIf="!currentUser.is_superuser && currentUser.role !== 'ADMIN'">
+      <mat-card-header>
+        <mat-icon mat-card-avatar color="warn">people</mat-icon>
+        <mat-card-title>{{pendingUsersCount}}</mat-card-title>
+        <mat-card-subtitle>Pending User Approvals</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-actions align="end">
+        <button mat-button color="warn">VIEW ALL</button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+
+  <div class="unified-approvals-section mt-6">
+    <mat-tab-group animationDuration="0ms">
+      <mat-tab label="Employee Request Approvals">
+        <mat-card class="mt-4">
+          <mat-card-content>
+            <div class="table-container">
+              <table mat-table [dataSource]="pendingWorkerRequests" class="w-full">
+                <ng-container matColumnDef="date">
+                  <th mat-header-cell *matHeaderCellDef>Date</th>
+                  <td mat-cell *matCellDef="let req">{{req.created_at | date:'shortDate'}}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="worker">
+                  <th mat-header-cell *matHeaderCellDef>Employee</th>
+                  <td mat-cell *matCellDef="let req">{{req.requester_name}}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="item">
+                  <th mat-header-cell *matHeaderCellDef>Items</th>
+                  <td mat-cell *matCellDef="let req">
+                    <div *ngFor="let item of req.items" class="text-xs">
+                      {{item.item_name}} <span *ngIf="item.item_brand">({{item.item_brand}})</span> ({{item.quantity_requested}})
+                    </div>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="quantity">
+                  <th mat-header-cell *matHeaderCellDef>Priority</th>
+                  <td mat-cell *matCellDef="let req">
+                    <span class="badge" [ngClass]="req.priority?.toLowerCase()">{{req.priority}}</span>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="actions">
+                  <th mat-header-cell *matHeaderCellDef>Actions</th>
+                  <td mat-cell *matCellDef="let req">
+                    <div *ngIf="req.status === 'FORWARDED_TO_HOD'">
+                      <button mat-raised-button color="primary" size="small" (click)="approveRequest(req.id)" class="mr-2">
+                        Approve
+                      </button>
+                      <button mat-raised-button color="warn" size="small" (click)="rejectRequest(req.id)">
+                        Reject
+                      </button>
+                    </div>
+                    <span *ngIf="req.status !== 'FORWARDED_TO_HOD'" class="status-badge" [ngClass]="getStatusClass(req.status)">
+                      {{req.status}}
+                    </span>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="requestColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: requestColumns;"></tr>
+                <tr class="mat-row" *matNoDataRow>
+                  <td class="mat-cell no-data-cell" colspan="5">No pending employee requests.</td>
+                </tr>
+              </table>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </mat-tab>
+
+      <mat-tab label="Stock Addition Approvals">
+        <mat-card class="mt-4">
+          <mat-card-content>
+            <div class="table-container">
+              <table mat-table [dataSource]="pendingStockAdditions" class="w-full">
+                <ng-container matColumnDef="date">
+                  <th mat-header-cell *matHeaderCellDef>Date</th>
+                  <td mat-cell *matCellDef="let req">{{req.created_at | date:'shortDate'}}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="clerk">
+                  <th mat-header-cell *matHeaderCellDef>Inventory Manager</th>
+                  <td mat-cell *matCellDef="let req">{{req.clerk_name}}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="item">
+                  <th mat-header-cell *matHeaderCellDef>Item Name</th>
+                  <td mat-cell *matCellDef="let req">
+                    {{req.item_name}} <span *ngIf="req.brand_name" class="text-xs text-gray-500">({{req.brand_name}})</span>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="quantity">
+                  <th mat-header-cell *matHeaderCellDef>Quantity</th>
+                  <td mat-cell *matCellDef="let req">{{req.total_quantity}} {{req.unit}}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="actions">
+                  <th mat-header-cell *matHeaderCellDef>Actions</th>
+                  <td mat-cell *matCellDef="let req">
+                    <div *ngIf="req.status === 'PENDING_HOD'">
+                      <button mat-raised-button color="primary" size="small" (click)="approveStockRequest(req.id)" class="mr-2">
+                        Approve
+                      </button>
+                      <button mat-raised-button color="warn" size="small" (click)="rejectStockRequest(req.id)">
+                        Reject
+                      </button>
+                    </div>
+                    <span *ngIf="req.status !== 'PENDING_HOD'" class="status-badge" [ngClass]="getStatusClass(req.status)">
+                      {{req.status}}
+                    </span>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="stockColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: stockColumns;"></tr>
+                <tr class="mat-row" *matNoDataRow>
+                  <td class="mat-cell no-data-cell" colspan="5">No pending stock addition requests.</td>
+                </tr>
+              </table>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </mat-tab>
+      
+      <mat-tab label="Recent Activities">
+        <!-- Optional: could add recent history here -->
+        <mat-card class="mt-4">
+          <mat-card-content>
+            <p class="text-gray-500 italic p-4">Select a tab above to manage approvals.</p>
+          </mat-card-content>
+        </mat-card>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+
+  <div *ngIf="isLoading" class="loading-overlay">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+</div>

@@ -1,0 +1,61 @@
+<app-dashboard-layout title="Operations">
+  <div class="operation-container">
+    <mat-card class="nic-card">
+      <mat-card-header>
+        <mat-card-title>Issue Items</mat-card-title>
+        <mat-icon mat-card-avatar color="primary">file_upload</mat-icon>
+      </mat-card-header>
+      <mat-card-content>
+        <form [formGroup]="issueForm" (ngSubmit)="onSubmit()">
+          
+          <div class="form-grid">
+            <!-- Select Item -->
+            <mat-form-field appearance="outline">
+              <mat-label>Select Item</mat-label>
+              <mat-select formControlName="item_id">
+                <mat-option *ngFor="let item of items" [value]="item.id">
+                  {{item.item_name}} (Available: {{item.available_quantity}} {{item.unit}})
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="issueForm.get('item_id')?.hasError('required')">Required</mat-error>
+            </mat-form-field>
+
+            <!-- Select Staff -->
+            <mat-form-field appearance="outline">
+              <mat-label>Issued To (Staff Member)</mat-label>
+              <mat-select formControlName="issued_to_id">
+                <mat-option *ngFor="let user of users" [value]="user.id">
+                  {{user.first_name}} {{user.last_name}} ({{user.username}}) - {{user.role}}
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="issueForm.get('issued_to_id')?.hasError('required')">Required</mat-error>
+            </mat-form-field>
+
+            <!-- Quantity -->
+            <mat-form-field appearance="outline">
+              <mat-label>Quantity</mat-label>
+              <input matInput type="number" formControlName="quantity">
+              <mat-hint *ngIf="selectedItemAvailableStock > 0">Max: {{selectedItemAvailableStock}}</mat-hint>
+              <mat-error *ngIf="issueForm.get('quantity')?.hasError('required')">Required</mat-error>
+              <mat-error *ngIf="issueForm.get('quantity')?.hasError('min')">Min 1</mat-error>
+              <mat-error *ngIf="issueForm.get('quantity')?.hasError('max')">Exceeds available stock</mat-error>
+            </mat-form-field>
+          </div>
+
+          <!-- Notes -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Notes / Reference</mat-label>
+            <textarea matInput formControlName="notes" rows="3" placeholder="Reason for issue..."></textarea>
+          </mat-form-field>
+
+          <div class="form-actions">
+            <button mat-raised-button color="primary" type="submit" [disabled]="issueForm.invalid || isLoading">
+              <mat-icon>send</mat-icon> Issue Item
+            </button>
+          </div>
+
+        </form>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</app-dashboard-layout>

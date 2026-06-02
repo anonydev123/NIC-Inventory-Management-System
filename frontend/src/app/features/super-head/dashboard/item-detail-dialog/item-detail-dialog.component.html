@@ -1,0 +1,40 @@
+<h2 mat-dialog-title>Item Details: {{item.item_name}}</h2>
+<mat-dialog-content>
+  <div class="item-info">
+    <p><strong>Category:</strong> {{item.category_name}}</p>
+    <p><strong>Stock Status:</strong> 
+      <span [class.status-pending]="item.status === 'PENDING_APPROVAL'" [class.status-approved]="item.status === 'APPROVED'">
+        {{item.status || 'APPROVED'}}
+      </span>
+    </p>
+    <p><strong>Available:</strong> {{item.available_quantity}} {{item.unit}}</p>
+    <p><strong>Total Stock:</strong> {{item.total_quantity}} {{item.unit}}</p>
+    <p><strong>Description:</strong> {{item.description || 'No description'}}</p>
+  </div>
+
+  <h3>Request History</h3>
+  <div class="history-table-container">
+    <p class="placeholder-text">History feature coming soon...</p>
+    <!-- 
+    <table mat-table [dataSource]="history" class="mat-elevation-z1">
+      <ng-container matColumnDef="date">
+        <th mat-header-cell *matHeaderCellDef> Date </th>
+        <td mat-cell *matCellDef="let h"> {{h.date | date}} </td>
+      </ng-container>
+      <ng-container matColumnDef="requester">
+        <th mat-header-cell *matHeaderCellDef> Requester </th>
+        <td mat-cell *matCellDef="let h"> {{h.requester}} </td>
+      </ng-container>
+      <ng-container matColumnDef="quantity">
+        <th mat-header-cell *matHeaderCellDef> Qty </th>
+        <td mat-cell *matCellDef="let h"> {{h.quantity}} </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="['date', 'requester', 'quantity']"></tr>
+      <tr mat-row *matRowDef="let row; columns: ['date', 'requester', 'quantity'];"></tr>
+    </table>
+    -->
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="close()">Close</button>
+</mat-dialog-actions>

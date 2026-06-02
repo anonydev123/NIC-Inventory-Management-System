@@ -1,0 +1,204 @@
+<div class="stats-container p-6">
+  <div class="header-section mb-8 flex justify-between items-center">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-800 flex items-center">
+        <mat-icon class="mr-2 text-blue-600">analytics</mat-icon>
+        Advanced Inventory Statistics
+      </h1>
+      <p class="text-gray-600">Usage patterns and demand analysis for HOD and Inventory Managers</p>
+    </div>
+    <button mat-raised-button color="accent" (click)="downloadFullReport()" [disabled]="isLoading">
+      <mat-icon>picture_as_pdf</mat-icon> Download PDF Report
+    </button>
+  </div>
+
+  <div *ngIf="isLoading" class="flex justify-center items-center py-20">
+    <mat-spinner diameter="50"></mat-spinner>
+  </div>
+
+  <div *ngIf="!isLoading" id="statistics-dashboard">
+    <!-- Main Leader Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+      <mat-card class="leader-card monthly-leader shadow-lg cursor-pointer" (click)="viewLeaderDetail('month')" matTooltip="Click for monthly details">
+        <mat-card-content class="p-8 flex items-center">
+          <div class="leader-icon bg-blue-100 text-blue-700 p-6 rounded-2xl mr-8">
+            <mat-icon class="scale-150">calendar_today</mat-icon>
+          </div>
+          <div class="leader-info">
+            <span class="text-slate-500 uppercase tracking-widest text-sm font-bold">Monthly Top Item</span>
+            <h2 class="text-4xl font-black text-slate-800 my-2">{{summary?.monthly_top_item || 'No Data'}}</h2>
+            <div class="flex items-center text-blue-600 font-semibold">
+              <mat-icon class="text-sm mr-1">trending_up</mat-icon>
+              <span>{{summary?.monthly_count || 0}} Units Requested this month</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="leader-card yearly-leader shadow-lg cursor-pointer" (click)="viewLeaderDetail('year')" matTooltip="Click for yearly details">
+        <mat-card-content class="p-8 flex items-center">
+          <div class="leader-icon bg-slate-100 text-slate-700 p-6 rounded-2xl mr-8">
+            <mat-icon class="scale-150">military_tech</mat-icon>
+          </div>
+          <div class="leader-info">
+            <span class="text-slate-500 uppercase tracking-widest text-sm font-bold">Yearly Top Item</span>
+            <h2 class="text-4xl font-black text-slate-800 my-2">{{summary?.yearly_top_item || 'No Data'}}</h2>
+            <div class="flex items-center text-slate-600 font-semibold">
+              <mat-icon class="text-sm mr-1">analytics</mat-icon>
+              <span>{{summary?.yearly_count || 0}} Units Requested this year</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Demand Overview Bar Chart (Large Card) -->
+    <mat-card class="demand-chart-card mb-8 shadow-md border-0">
+      <mat-card-header class="border-b border-slate-100 pb-4 mb-4">
+        <div class="flex justify-between items-center w-full">
+          <div>
+            <mat-card-title class="text-2xl font-bold text-slate-800">Inventory Demand Overview</mat-card-title>
+            <mat-card-subtitle class="text-slate-500">Comparative analysis of top 5 requested items for the current year</mat-card-subtitle>
+          </div>
+          <div class="chart-legend flex items-center gap-4">
+            <div class="flex items-center">
+              <span class="w-3 h-3 bg-blue-900 rounded-full mr-2"></span>
+              <span class="text-xs font-bold text-slate-600 uppercase">Total Units</span>
+            </div>
+          </div>
+        </div>
+      </mat-card-header>
+      <mat-card-content class="p-6">
+        <div class="chart-container" style="position: relative; height:450px; width:100%">
+          <canvas baseChart
+            [data]="barChartData"
+            [options]="barChartOptions"
+            [type]="barChartType">
+          </canvas>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Other Stats Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+      <mat-card class="chart-card shadow-sm">
+        <mat-card-header>
+          <mat-card-title class="text-lg font-bold">Request Status Distribution</mat-card-title>
+        </mat-card-header>
+        <mat-card-content class="flex justify-center p-6">
+          <div style="display: block; width: 100%; height: 300px;">
+            <canvas baseChart
+              [data]="pieChartData"
+              [options]="pieChartOptions"
+              [type]="pieChartType">
+            </canvas>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="chart-card shadow-sm">
+        <mat-card-header>
+          <mat-card-title class="text-lg font-bold">Item Demand Analysis</mat-card-title>
+          <mat-card-subtitle>Top 10 items (Click slice for details)</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content class="flex justify-center p-6">
+          <div style="display: block; width: 100%; height: 300px;">
+            <canvas baseChart
+              [data]="itemDemandChartData"
+              [options]="itemDemandChartOptions"
+              [type]="pieChartType">
+            </canvas>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <!-- Top Requested Items Table -->
+      <mat-card class="table-card">
+        <mat-card-header>
+          <mat-card-title>Top Requested Items</mat-card-title>
+          <mat-card-subtitle>Items with the highest volume of requests</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="table-container mt-4">
+            <table mat-table [dataSource]="topItems" class="w-full">
+              <ng-container matColumnDef="rank">
+                <th mat-header-cell *matHeaderCellDef>#</th>
+                <td mat-cell *matCellDef="let element; let i = index">{{i + 1}}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef>Item Name</th>
+                <td mat-cell *matCellDef="let element" class="font-medium">{{element.inventory_item__item_name}}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="count">
+                <th mat-header-cell *matHeaderCellDef>Requests</th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="badge badge-blue">{{element.total_requests}}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>Details</th>
+                <td mat-cell *matCellDef="let element">
+                  <button mat-icon-button color="primary" (click)="viewItemDetail(element)" matTooltip="View Employees">
+                    <mat-icon>group</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="itemColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: itemColumns;"></tr>
+
+              <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell p-4 text-center text-gray-500" colspan="4">No data available for statistics</td>
+              </tr>
+            </table>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Top Requesters Table -->
+      <mat-card class="table-card">
+        <mat-card-header>
+          <mat-card-title>Top Requesters</mat-card-title>
+          <mat-card-subtitle>Employees with most submitted requests</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="table-container mt-4">
+            <table mat-table [dataSource]="topRequesters" class="w-full">
+              <ng-container matColumnDef="rank">
+                <th mat-header-cell *matHeaderCellDef>#</th>
+                <td mat-cell *matCellDef="let element; let i = index">{{i + 1}}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef>Employee Name</th>
+                <td mat-cell *matCellDef="let element">
+                  {{element.requester__first_name}} {{element.requester__last_name}}
+                  <span class="text-xs text-gray-400">({{element.requester__username}})</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="count">
+                <th mat-header-cell *matHeaderCellDef>Total Requests</th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="badge badge-green">{{element.total_requests}}</span>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="workerColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: workerColumns;"></tr>
+
+              <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell p-4 text-center text-gray-500" colspan="3">No data available for statistics</td>
+              </tr>
+            </table>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

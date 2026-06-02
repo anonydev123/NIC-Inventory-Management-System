@@ -1,0 +1,49 @@
+<mat-sidenav-container class="sidenav-container">
+  <mat-sidenav #drawer class="sidenav" fixedInViewport
+      [attr.role]="(isHandset$ | async) ? 'dialog' : 'navigation'"
+      [mode]="'side'"
+      [opened]="true">
+    <mat-toolbar color="primary" class="sidenav-header">
+      <div class="logo-container">
+        <!-- Placeholder for Logo, assume assets/logo.png or use text if image not available -->
+        <!-- <img src="assets/logo.png" alt="NIC Logo" class="sidebar-logo"> -->
+        <mat-icon class="logo-icon">account_balance</mat-icon>
+        <span class="logo-text">NIC Inventory</span>
+      </div>
+    </mat-toolbar>
+    <mat-nav-list>
+      <ng-container *ngFor="let section of menuSections">
+        <h3 mat-subheader *ngIf="section.title" class="menu-section-header">{{ section.title }}</h3>
+        <a mat-list-item *ngFor="let item of section.items" [routerLink]="item.link" routerLinkActive="active-link">
+          <mat-icon mat-list-icon>{{ item.icon }}</mat-icon>
+          <span mat-line>{{ item.label }}</span>
+        </a>
+        <mat-divider></mat-divider>
+      </ng-container>
+      
+      <!-- Logout Button (Always at bottom) -->
+      <a mat-list-item (click)="logout()" class="logout-item">
+        <mat-icon mat-list-icon>logout</mat-icon>
+        <span mat-line>Logout</span>
+      </a>
+    </mat-nav-list>
+  </mat-sidenav>
+  <mat-sidenav-content>
+    <mat-toolbar color="primary">
+      <button
+        type="button"
+        aria-label="Toggle sidenav"
+        mat-icon-button
+        (click)="drawer.toggle()"
+        *ngIf="isHandset$ | async">
+        <mat-icon>menu</mat-icon>
+      </button>
+      <span>{{ title }}</span>
+      <span class="spacer"></span>
+      <span class="user-name">{{ userName }}</span>
+    </mat-toolbar>
+    <div class="content-container">
+      <router-outlet></router-outlet>
+    </div>
+  </mat-sidenav-content>
+</mat-sidenav-container>

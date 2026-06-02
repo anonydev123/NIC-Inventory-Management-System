@@ -1,0 +1,110 @@
+<div class="application-container">
+  <div class="header-section">
+    <h1 class="page-title">Requisitions for New Items</h1>
+    <p class="subtitle">Initiate a request for inventory items from the warehouse.</p>
+  </div>
+
+  <mat-card class="application-card">
+    <mat-card-content>
+      <form [formGroup]="applicationForm" (ngSubmit)="onSubmit()">
+        
+        <!-- Step A: Selection Mode -->
+        <div class="selection-mode-section">
+          <label class="section-label">Selection Mode</label>
+          <mat-radio-group formControlName="selectionMode" class="mode-radio-group">
+            <mat-radio-button value="single" color="primary">Single Item</mat-radio-button>
+            <mat-radio-button value="multiple" color="primary">Multiple Items (Max 10)</mat-radio-button>
+          </mat-radio-group>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Step B & C: Dynamic Rows -->
+        <div class="items-section">
+          <div class="section-header-row">
+            <label class="section-label">Requested Items</label>
+            <button type="button" mat-stroked-button color="primary" size="small" 
+                    *ngIf="isMultipleMode && items.length < 10" (click)="addItemRow()">
+              <mat-icon>add</mat-icon> Add Row
+            </button>
+          </div>
+
+          <div formArrayName="items" class="items-array">
+            <div *ngFor="let itemRow of items.controls; let i=index" [formGroupName]="i" class="item-row">
+              <div class="row-number" *ngIf="isMultipleMode">{{ i + 1 }}</div>
+              
+              <div class="row-inputs">
+                <!-- Category Dropdown -->
+                <mat-form-field appearance="outline">
+                  <mat-label>Category</mat-label>
+                  <mat-select formControlName="categoryId" (selectionChange)="onCategoryChange(i)">
+                    <mat-option *ngFor="let cat of categories" [value]="cat.id">
+                      {{ cat.name }}
+                    </mat-option>
+                  </mat-select>
+                  <mat-error *ngIf="itemRow.get('categoryId')?.hasError('required')">Required</mat-error>
+                </mat-form-field>
+
+                <!-- Item Dropdown -->
+                <mat-form-field appearance="outline">
+                  <mat-label>Select Item</mat-label>
+                  <mat-select formControlName="itemId">
+                    <mat-option [value]="null">Not in list? (Use field below)</mat-option>
+                    <mat-option *ngFor="let item of filteredItemsMap[i]" [value]="item.id">
+                      {{ item.item_name }} 
+                      <span *ngIf="item.brand_name" class="text-gray-500">[{{ item.brand_name }}]</span>
+                      <span *ngIf="!isWorker && item.available_quantity !== null">
+                        (AVAILABLE QTY: {{ item.available_quantity }})
+                      </span>
+                    </mat-option>
+                  </mat-select>
+                </mat-form-field>
+
+                <!-- Quantity -->
+                <mat-form-field appearance="outline" class="qty-input">
+                  <mat-label>TOTAL QTY</mat-label>
+                  <input matInput type="number" formControlName="quantity" min="1">
+                  <mat-error *ngIf="itemRow.get('quantity')?.hasError('required')">Required</mat-error>
+                </mat-form-field>
+
+                <!-- Custom Text -->
+                <mat-form-field appearance="outline" class="custom-text-input" *ngIf="itemRow.get('itemId')?.value === null">
+                  <mat-label>Not in list? Describe item</mat-label>
+                  <input matInput formControlName="customText" placeholder="Enter item name if not listed">
+                </mat-form-field>
+              </div>
+
+              <button type="button" mat-icon-button color="warn" class="remove-btn" 
+                      *ngIf="items.length > 1" (click)="removeItemRow(i)">
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Application Reason -->
+        <div class="reason-section">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Reason for Requisition</mat-label>
+            <textarea matInput formControlName="reason" rows="3" placeholder="Explain why you need these items..."></textarea>
+            <mat-error *ngIf="applicationForm.get('reason')?.hasError('required')">Reason is required</mat-error>
+            <mat-error *ngIf="applicationForm.get('reason')?.hasError('minlength')">Please provide a more detailed reason</mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-actions">
+          <button mat-button type="button" routerLink="/worker-dashboard/dashboard">Cancel</button>
+          <button mat-raised-button color="primary" class="submit-btn" type="submit" 
+                  [disabled]="applicationForm.invalid || isLoading">
+            <mat-icon *ngIf="!isLoading">send</mat-icon>
+            <mat-spinner diameter="20" *ngIf="isLoading"></mat-spinner>
+            <span>{{ isLoading ? 'Processing...' : 'Submit Requisition' }}</span>
+          </button>
+        </div>
+
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

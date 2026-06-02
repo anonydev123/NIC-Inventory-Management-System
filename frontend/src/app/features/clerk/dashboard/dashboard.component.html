@@ -1,0 +1,167 @@
+<div class="dashboard-container" *ngIf="currentUser">
+  <div class="user-identity-strip">
+    <div class="user-welcome">
+      <mat-icon>account_circle</mat-icon>
+      <span>Welcome, <strong>{{ currentUser.full_name || currentUser.username }}</strong></span>
+    </div>
+    <div class="user-badges">
+      <span class="badge role">{{ currentUser.role }}</span>
+      <span class="badge dept" *ngIf="currentUser.department_name">
+        Dept: {{ currentUser.department_name }}
+      </span>
+    </div>
+  </div>
+
+  <h2 class="page-title">Inventory Manager Dashboard</h2>
+
+  <!-- Task 2: Home Component Summary Cards -->
+  <div class="summary-cards">
+    <mat-card class="card low-stock-card">
+      <mat-card-header>
+        <mat-card-title>Low Stock Items</mat-card-title>
+        <mat-icon mat-card-avatar color="warn">warning</mat-icon>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="card-value">{{ summary.lowStock }}</div>
+        <div class="card-description">Items below threshold</div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="card stock-verification-card" routerLink="/clerk-dashboard/pending-requests" style="cursor: pointer;">
+      <mat-card-header>
+        <mat-card-title>Stock Verifications</mat-card-title>
+        <mat-icon mat-card-avatar color="accent">fact_check</mat-icon>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="card-value">{{ summary.stockVerifications }}</div>
+        <div class="card-description">New requests to verify</div>
+        <div class="card-action-hint">Action Required</div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="card pending-issues-card" routerLink="/clerk-dashboard/issue" style="cursor: pointer;">
+      <mat-card-header>
+        <mat-card-title>Ready to Issue</mat-card-title>
+        <mat-icon mat-card-avatar color="primary">assignment_turned_in</mat-icon>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="card-value">{{ summary.pendingIssues }}</div>
+        <div class="card-description">Approved by HOD</div>
+        <div class="card-action-hint">Ready for Collection</div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="card total-items-card">
+      <mat-card-header>
+        <mat-card-title>Total Items</mat-card-title>
+        <mat-icon mat-card-avatar>inventory_2</mat-icon>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="card-value">{{ summary.totalItems }}</div>
+        <div class="card-description">Current inventory count</div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Action Items Table -->
+  <div class="action-items-section mt-6" *ngIf="pendingRequests.length > 0">
+    <h3 class="section-title">Pending Actions</h3>
+    <div class="table-wrapper mat-elevation-z2">
+      <table mat-table [dataSource]="pendingRequests" class="w-full">
+        <ng-container matColumnDef="date">
+          <th mat-header-cell *matHeaderCellDef>Date</th>
+          <td mat-cell *matCellDef="let req">{{req.created_at | date:'shortDate'}}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="worker">
+          <th mat-header-cell *matHeaderCellDef>Employee</th>
+          <td mat-cell *matCellDef="let req">{{req.requester_name}}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="items">
+          <th mat-header-cell *matHeaderCellDef>Items</th>
+          <td mat-cell *matCellDef="let req">
+            <div *ngFor="let item of req.items" class="text-xs">
+              {{item.item_name}} <span *ngIf="item.item_brand">({{item.item_brand}})</span> ({{item.quantity_requested}})
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let req">
+            <span class="status-badge" [ngClass]="req.status.toLowerCase()">
+              {{req.status === 'PENDING_CLERK' ? 'Needs Verification' : 'Ready to Issue'}}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let req">
+            <button mat-button color="primary" [routerLink]="['/clerk-dashboard/requests']" [queryParams]="{id: req.id}">
+              MANAGE
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="requestColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: requestColumns;"></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Task 2: Warehouse Inventory Component (Table at the bottom) -->
+  <div class="warehouse-inventory mt-4">
+    <h3 class="section-title">
+      {{ (currentUser.is_superuser || currentUser.role === 'ADMIN') ? 'Warehouse Inventory (Global View)' : 'Department Inventory' }}
+    </h3>
+    <div class="table-wrapper mat-elevation-z2">
+      <table mat-table [dataSource]="inventoryItems" class="w-full">
+        <ng-container matColumnDef="item_name">
+          <th mat-header-cell *matHeaderCellDef>Item Name</th>
+          <td mat-cell *matCellDef="let item">{{ item.item_name }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="brand">
+          <th mat-header-cell *matHeaderCellDef>Brand</th>
+          <td mat-cell *matCellDef="let item">{{ item.brand_name || '--' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="category">
+          <th mat-header-cell *matHeaderCellDef>Category</th>
+          <td mat-cell *matCellDef="let item">{{ item.category_name || item.category?.name || 'N/A' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="description">
+          <th mat-header-cell *matHeaderCellDef>Description</th>
+          <td mat-cell *matCellDef="let item">{{ item.description }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="unit">
+          <th mat-header-cell *matHeaderCellDef>Unit</th>
+          <td mat-cell *matCellDef="let item">{{ item.unit }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="total_quantity">
+          <th mat-header-cell *matHeaderCellDef>TOTAL QTY</th>
+          <td mat-cell *matCellDef="let item">{{ item.total_quantity }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="available_quantity">
+          <th mat-header-cell *matHeaderCellDef>AVAILABLE QTY</th>
+          <td mat-cell *matCellDef="let item">
+            {{ item.available_quantity }}
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="inventoryColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: inventoryColumns;" [class.low-stock-row]="row.available_quantity <= row.minimum_stock_level"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell" colspan="6" style="padding: 20px; text-align: center;">No inventory data available.</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</div>

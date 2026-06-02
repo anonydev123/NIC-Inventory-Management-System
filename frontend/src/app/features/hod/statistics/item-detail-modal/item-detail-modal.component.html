@@ -1,0 +1,74 @@
+<div class="modal-container p-4">
+  <div class="modal-header flex justify-between items-center mb-6 border-b pb-4">
+    <div>
+      <h2 class="text-xl font-bold text-gray-800">Demand Details</h2>
+      <p class="text-sm text-gray-500">
+        {{data.inventory_item__item_name || data.item_name}} 
+        <span *ngIf="data.period" class="ml-2 px-2 py-0.5 bg-slate-100 rounded text-xs uppercase font-bold text-slate-600">
+          {{data.period}}ly view
+        </span>
+      </p>
+    </div>
+    <div class="flex gap-2">
+      <button mat-raised-button color="primary" (click)="downloadPDF()" [disabled]="isLoading || details.length === 0">
+        <mat-icon>download</mat-icon> Download Report
+      </button>
+      <button mat-icon-button (click)="close()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="isLoading" class="flex justify-center py-10">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+
+  <div *ngIf="!isLoading" class="modal-content">
+    <div class="table-wrapper max-h-[500px] overflow-auto shadow-inner rounded-lg border">
+      <table mat-table [dataSource]="details" class="w-full">
+        
+        <ng-container matColumnDef="app_id">
+          <th mat-header-cell *matHeaderCellDef>App ID</th>
+          <td mat-cell *matCellDef="let element" class="font-mono text-xs">{{element.app_id || 'N/A'}}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="requester_name">
+          <th mat-header-cell *matHeaderCellDef>Requester</th>
+          <td mat-cell *matCellDef="let element">
+            <div class="font-medium text-slate-800">{{element.requester_name}}</div>
+            <div class="text-[10px] text-slate-400 uppercase tracking-tighter">{{element.department}}</div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="date">
+          <th mat-header-cell *matHeaderCellDef>Date</th>
+          <td mat-cell *matCellDef="let element">{{element.date | date:'mediumDate'}}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="quantity">
+          <th mat-header-cell *matHeaderCellDef>Qty</th>
+          <td mat-cell *matCellDef="let element" class="font-bold text-slate-700">{{element.quantity}}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let element">
+            <span class="status-chip text-[10px] px-2 py-1 rounded-full font-bold text-white uppercase" [style.backgroundColor]="getStatusColor(element.status)">
+              {{element.status}}
+            </span>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true" class="bg-slate-50"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="hover:bg-slate-50 transition-colors"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell p-8 text-center text-gray-400" colspan="5">
+            <mat-icon class="text-4xl mb-2 opacity-20">history</mat-icon>
+            <div>No request history for this item in this period</div>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</div>

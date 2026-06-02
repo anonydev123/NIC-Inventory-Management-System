@@ -1,0 +1,140 @@
+@import '../../../../styles.scss';
+
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #0d283c; // Dark Blue
+  padding: 2rem;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  background-color: #154060 !important; // Surface color
+
+  .login-header {
+    background-color: #0d283c;
+    color: white;
+    padding: 2rem 1rem;
+    text-align: center;
+    
+    .logo-container {
+      margin-bottom: 1rem;
+      
+      .logo {
+        height: 60px;
+        width: auto;
+        background-color: white;
+        padding: 4px;
+        border-radius: 4px;
+      }
+    }
+  }
+
+  mat-card-content {
+    padding: 2rem;
+  }
+}
+
+.text-white {
+  color: white !important;
+}
+
+:host ::ng-deep {
+  /* CRITICAL: Force all typed text to be white on dark background */
+  input.mat-input-element,
+  .mat-select-value-text,
+  .mat-form-field-label,
+  .mat-select-arrow,
+  .mat-input-element,
+  .mat-select-value,
+  .mat-select-placeholder {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    caret-color: #ffffff !important;
+  }
+
+  /* Placeholder color for contrast */
+  .mat-input-element::placeholder,
+  .mat-form-field-placeholder {
+    color: #cccccc !important;
+    -webkit-text-fill-color: #cccccc !important;
+  }
+
+  .mat-form-field-appearance-outline .mat-form-field-outline {
+    color: rgba(255, 255, 255, 0.3) !important;
+  }
+
+  .mat-form-field-appearance-outline.mat-focused .mat-form-field-outline-thick {
+    color: rgba(255, 255, 255, 0.5) !important;
+  }
+
+  .mat-checkbox-label {
+    color: white !important;
+  }
+  .mat-icon {
+    color: white !important;
+  }
+
+  /* Error message visibility - bright red */
+  .mat-error {
+    color: #ff5252 !important;
+    font-weight: 500;
+  }
+}
+
+.full-width {
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+
+.form-actions {
+  margin-bottom: 1.5rem;
+}
+
+.login-button {
+  height: 48px;
+  font-size: 1rem;
+  letter-spacing: 0.5px;
+  background-color: $nic-blue !important; // Enforce NIC Blue
+  
+  &:hover {
+    background-color: lighten($nic-blue, 5%) !important;
+  }
+
+  .spinner {
+    display: inline-block;
+    margin-right: 8px;
+  }
+}
+
+.login-footer {
+  margin-top: 1.5rem;
+  text-align: center;
+  
+  .back-link {
+    color: #ffffff !important;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.2s;
+    
+    &:hover {
+      color: #ffffff !important;
+      text-decoration: underline;
+    }
+  }
+}
+
+// Ensure icons inside form fields are colored correctly
+::ng-deep {
+  .mat-form-field-prefix .mat-icon,
+  .mat-form-field-suffix .mat-icon {
+    color: #ffffff !important;
+  }
+}

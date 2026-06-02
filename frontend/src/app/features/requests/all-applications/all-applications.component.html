@@ -1,0 +1,104 @@
+<div class="requests-container">
+  <div class="header-row">
+    <h2>All Applications</h2>
+    <div class="search-box">
+      <input type="text" [(ngModel)]="searchText" placeholder="Search by App ID or Item Name...">
+      <button mat-icon-button>
+        <mat-icon>search</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>App ID</th>
+          <th>Item/TOTAL QTY</th>
+          <th>Inventory Manager Check</th>
+          <th>HOD Approval</th>
+          <th>HOD Remarks</th>
+          <th>Final Status</th>
+          <th>History</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let req of filteredRequests">
+          <td><strong style="color: #0056b3;">{{req.application_id}}</strong></td>
+          <td>
+            <div *ngFor="let item of req.items" class="text-xs">
+              {{item.item_name}} <span *ngIf="item.item_brand" style="color: #64748b;">[{{item.item_brand}}]</span> ({{item.quantity_requested}})
+            </div>
+          </td>
+          
+          <td>
+            <span *ngIf="req.clerk_status === 'PENDING'" style="color: #eab308; font-weight: 500;">
+              Pending
+            </span>
+            <span *ngIf="req.clerk_status === 'STOCK_VERIFIED'" style="color: #22c55e; font-weight: 500;">
+              Verified
+            </span>
+            <div *ngIf="req.clerk_status === 'CLERK_REJECTED'">
+              <span style="color: #ef4444; font-weight: 500;">Rejected</span>
+              <br>
+              <small style="color: #64748b;">{{req.clerk_remarks}}</small>
+            </div>
+          </td>
+
+          <td>
+            <span *ngIf="req.hod_status === 'WAITING_FOR_CLERK'" style="color: #94a3b8; font-weight: 500;">
+              Waiting
+            </span>
+            <span *ngIf="req.hod_status === 'HOD_PENDING'" style="color: #eab308; font-weight: 500;">
+              Pending
+            </span>
+            <span *ngIf="req.hod_status === 'HOD_APPROVED'" style="color: #22c55e; font-weight: 500;">
+              Approved
+            </span>
+            <div *ngIf="req.hod_status === 'HOD_REJECTED'">
+              <span style="color: #ef4444; font-weight: 500;">Rejected</span>
+              <br>
+              <small style="color: #64748b;">{{req.hod_remarks}}</small>
+            </div>
+          </td>
+
+          <td>
+            <small style="color: #64748b;">{{req.hod_remarks || 'N/A'}}</small>
+          </td>
+
+          <td>
+            <span *ngIf="req.status === 'COLLECTED'" 
+                  style="background-color: #dcfce7; color: #166534; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem;">
+              Collected
+            </span>
+
+            <span *ngIf="req.status === 'COMPLETED'" 
+                  style="background-color: #dcfce7; color: #166534; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem;">
+              Completed
+            </span>
+
+            <span *ngIf="req.status === 'ISSUED'" 
+                  style="background-color: #dcfce7; color: #166534; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem;">
+              Issued
+            </span>
+
+            <span *ngIf="req.status === 'REJECTED'" 
+                  style="background-color: #fee2e2; color: #991b1b; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem;">
+              Rejected
+            </span>
+          </td>
+
+          <td>
+            <button mat-icon-button color="primary" (click)="viewHistory(req)" matTooltip="View Audit Trail">
+              <mat-icon>history</mat-icon>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    
+    <div *ngIf="filteredRequests.length === 0" style="padding: 20px; text-align: center; color: #94a3b8;">
+      No Requests Found.
+    </div>
+  </div>
+</div>

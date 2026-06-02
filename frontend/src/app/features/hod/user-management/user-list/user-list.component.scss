@@ -1,0 +1,105 @@
+.user-management-container {
+  padding: 2rem;
+  background-color: #f8fafc;
+  min-height: calc(100vh - 64px);
+  color: #1e293b;
+}
+
+mat-card {
+  background-color: #ffffff !important;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  color: #1e293b !important;
+
+  mat-card-title {
+    color: #1e293b !important;
+    font-size: 1.5rem !important;
+    font-weight: 700 !important;
+  }
+
+  mat-card-subtitle {
+    color: #64748b !important;
+  }
+}
+
+.table-container {
+  overflow-x: auto;
+  margin-top: 1rem;
+  
+  table {
+    width: 100%;
+    background: transparent !important;
+
+    th.mat-header-cell {
+      background-color: #f1f5f9 !important;
+      color: #475569 !important;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 1rem;
+    }
+
+    td.mat-cell {
+      color: #334155 !important;
+      border-bottom: 1px solid #f1f5f9;
+      padding: 1rem;
+    }
+
+    tr.mat-row:hover {
+      background-color: #f8fafc;
+    }
+  }
+}
+
+.role-chip {
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+
+  &.role-worker {
+    background-color: #f0fdf4;
+    color: #16a34a;
+  }
+
+  &.role-clerk {
+    background-color: #eff6ff;
+    color: #2563eb;
+  }
+}
+
+.status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+
+  &::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #ef4444; // Default red
+  }
+
+  &.active::before {
+    background-color: #22c55e; // Green
+  }
+}
+
+:host ::ng-deep {
+  .mat-form-field-label {
+    color: #ffffff !important;
+  }
+
+  .mat-input-element {
+    color: #ffffff !important;
+  }
+
+  .mat-select-value {
+    color: #ffffff !important;
+  }
+}

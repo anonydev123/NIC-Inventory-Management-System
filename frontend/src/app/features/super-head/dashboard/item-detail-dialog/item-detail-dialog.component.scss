@@ -1,0 +1,32 @@
+.item-info {
+  margin-bottom: 24px;
+  
+  p {
+    margin: 8px 0;
+  }
+}
+
+.status-pending {
+  color: #ff9800;
+  font-weight: 500;
+}
+
+.status-approved {
+  color: #4caf50;
+  font-weight: 500;
+}
+
+.history-table-container {
+  min-height: 150px;
+  background: #f5f5f5;
+  padding: 16px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.placeholder-text {
+  color: #757575;
+  font-style: italic;
+}

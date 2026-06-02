@@ -1,0 +1,20 @@
+<div class="role-selection-container">
+  <div class="header">
+    <h1>Inventory Management System</h1>
+    <p>Please select your role to continue</p>
+  </div>
+  
+  <div class="roles-grid">
+    <mat-card 
+      *ngFor="let roleOption of roles" 
+      class="role-card"
+      (click)="selectRole(roleOption.role)"
+      [style.border-top-color]="roleOption.color">
+      <mat-card-content>
+        <mat-icon [style.color]="roleOption.color" class="role-icon">{{ roleOption.icon }}</mat-icon>
+        <h2>{{ roleOption.title }}</h2>
+        <p>{{ roleOption.description }}</p>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

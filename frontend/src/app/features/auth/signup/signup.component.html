@@ -1,0 +1,130 @@
+<div class="signup-container">
+  <mat-card class="signup-card mat-elevation-z3">
+    <div class="signup-header">
+      <div class="logo-container">
+        <img src="assets/logo.png" alt="NIC Sikkim Logo" class="logo">
+      </div>
+      <h2 class="title">Create Account</h2>
+      <p class="subtitle">Join the NIC Inventory System</p>
+    </div>
+    
+    <mat-card-content>
+      <form [formGroup]="signupForm" (ngSubmit)="onSubmit()">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Full Name</mat-label>
+          <input matInput formControlName="full_name" required placeholder="Enter your full name">
+          <mat-icon matPrefix>person</mat-icon>
+          <mat-error *ngIf="signupForm.get('full_name')?.hasError('required')">
+            Full name is required
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Username</mat-label>
+          <input matInput formControlName="username" required placeholder="Choose a username">
+          <mat-icon matPrefix>account_circle</mat-icon>
+          <mat-error *ngIf="signupForm.get('username')?.hasError('required')">
+            Username is required
+          </mat-error>
+          <mat-error *ngIf="signupForm.get('username')?.hasError('minlength')">
+            Username must be at least 3 characters
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email Address</mat-label>
+          <input matInput formControlName="email" type="email" required placeholder="Enter your email">
+          <mat-icon matPrefix>email</mat-icon>
+          <mat-error *ngIf="signupForm.get('email')?.hasError('required')">
+            Email is required
+          </mat-error>
+          <mat-error *ngIf="signupForm.get('email')?.hasError('email')">
+            Please enter a valid email address
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Password</mat-label>
+          <input matInput type="password" formControlName="password" required placeholder="Create a password">
+          <mat-icon matPrefix>lock</mat-icon>
+          <mat-error *ngIf="signupForm.get('password')?.hasError('required')">
+            Password is required
+          </mat-error>
+          <mat-error *ngIf="signupForm.get('password')?.hasError('minlength')">
+            Password must be at least 6 characters
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Confirm Password</mat-label>
+          <input matInput type="password" formControlName="confirm_password" required placeholder="Confirm your password">
+          <mat-icon matPrefix>lock_reset</mat-icon>
+          <mat-error *ngIf="signupForm.get('confirm_password')?.hasError('required')">
+            Please confirm your password
+          </mat-error>
+          <mat-error *ngIf="signupForm.hasError('mismatch')">
+            Passwords do not match
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Select Role</mat-label>
+          <mat-select formControlName="role" required>
+            <mat-option *ngFor="let role of roles" [value]="role.value">
+              {{ role.label }}
+            </mat-option>
+          </mat-select>
+          <mat-icon matPrefix>badge</mat-icon>
+          <mat-error *ngIf="signupForm.get('role')?.hasError('required')">
+            Role is required
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Department Selection for Inventory Manager/Employee -->
+        <mat-form-field appearance="outline" class="full-width" *ngIf="signupForm.get('role')?.value === 'CLERK' || signupForm.get('role')?.value === 'WORKER'">
+          <mat-label>Select Department</mat-label>
+          <mat-select formControlName="department_id" required>
+            <mat-option *ngFor="let dept of departments" [value]="dept.id">
+              {{ dept.name }} ({{ dept.code }})
+            </mat-option>
+          </mat-select>
+          <mat-icon matPrefix>business</mat-icon>
+          <mat-error *ngIf="signupForm.get('department_id')?.hasError('required')">
+            Department is required
+          </mat-error>
+        </mat-form-field>
+
+        <!-- New Department for HOD -->
+        <div *ngIf="signupForm.get('role')?.value === UserRole.HOD" class="new-department-section">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>New Department Name</mat-label>
+            <input matInput formControlName="new_department_name" required placeholder="e.g. Information Technology">
+            <mat-icon matPrefix>add_business</mat-icon>
+            <mat-error *ngIf="signupForm.get('new_department_name')?.hasError('required')">
+              Department name is required
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Department Code</mat-label>
+            <input matInput formControlName="new_department_code" required placeholder="e.g. IT">
+            <mat-icon matPrefix>code</mat-icon>
+            <mat-error *ngIf="signupForm.get('new_department_code')?.hasError('required')">
+              Department code is required
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <button mat-raised-button color="primary" class="signup-button full-width" type="submit" [disabled]="signupForm.invalid || isLoading">
+          <mat-spinner diameter="20" *ngIf="isLoading" class="spinner"></mat-spinner>
+          <span>{{ isLoading ? 'Creating Account...' : 'Sign Up' }}</span>
+        </button>
+        
+        <div class="signup-footer">
+          <p>Already have an account? <a routerLink="/login" class="login-link">Sign In</a></p>
+          <a routerLink="/home" class="back-link">Back to Home</a>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

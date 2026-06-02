@@ -1,0 +1,57 @@
+.update-stock-container {
+  padding: 24px;
+  max-width: 800px;
+  margin: 0 auto;
+
+  .page-title {
+    color: #333;
+    font-size: 24px;
+    font-weight: 500;
+    margin-bottom: 24px;
+  }
+
+  .clerk-card {
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  .clerk-form {
+    margin-top: 24px;
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .full-width {
+      width: 100%;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid #eee;
+
+      .ml-2 {
+        margin-left: 8px;
+      }
+    }
+  }
+
+  .loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+  }
+}

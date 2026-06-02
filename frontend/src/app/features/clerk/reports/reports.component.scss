@@ -1,0 +1,91 @@
+:host {
+  display: block;
+  padding: 24px;
+  background-color: #f8f9fa;
+  min-height: 100vh;
+}
+
+.reports-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #212529;
+}
+
+.filter-selector {
+  width: 180px;
+  margin-bottom: -1.25em;
+}
+
+.report-card {
+  border-radius: 8px;
+  border: 1px solid #dee2e6;
+  
+  mat-card-header {
+    margin-bottom: 8px;
+    border-bottom: 1px solid #f1f3f5;
+    padding-bottom: 8px;
+  }
+}
+
+.table-wrapper {
+  max-height: 500px;
+  overflow-y: auto;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  
+  table {
+    border-collapse: collapse;
+    
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background-color: #f8f9fa;
+      color: #495057;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+    }
+    
+    td {
+      color: #212529;
+      border-bottom: 1px solid #f1f3f5;
+    }
+  }
+}
+
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.justify-between { justify-content: space-between; }
+.justify-center { justify-content: center; }
+.items-center { align-items: center; }
+.gap-4 { gap: 1rem; }
+.gap-8 { gap: 2rem; }
+.grid { display: grid; }
+.grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+.mt-4 { margin-top: 1rem; }
+.mb-0 { margin-bottom: 0; }
+.mb-6 { margin-bottom: 1.5rem; }
+.p-3 { padding: 0.75rem; }
+.p-6 { padding: 1.5rem; }
+.p-12 { padding: 3rem; }
+.border { border: 1px solid #dee2e6; }
+.text-sm { font-size: 0.875rem; }
+.text-xs { font-size: 0.75rem; }
+.text-right { text-align: right; }
+.text-left { text-align: left; }
+.text-center { text-align: center; }
+.text-gray-500 { color: #6c757d; }
+.font-bold { font-weight: 700; }
+.italic { font-style: italic; }
+.bg-gray-100 { background-color: #f8f9fa; }
+.hover\:bg-gray-50:hover { background-color: #f1f3f5; }
+
+@media (min-width: 768px) {
+  .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

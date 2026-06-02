@@ -1,0 +1,48 @@
+<div class="add-user-container">
+  <mat-card class="hod-card">
+    <mat-card-header>
+      <mat-card-title>Add New User</mat-card-title>
+      <mat-card-subtitle>Create an instantly active account for staff</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="userForm" (ngSubmit)="onSubmit()" class="add-user-form">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Full Name</mat-label>
+          <input matInput formControlName="full_name" placeholder="Enter staff name">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Username</mat-label>
+          <input matInput formControlName="username" placeholder="Choose a unique username">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email Address</mat-label>
+          <input matInput type="email" formControlName="email" placeholder="staff@example.com">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Role</mat-label>
+          <mat-select formControlName="role">
+            <mat-option *ngFor="let role of roles" [value]="role.value">
+              {{ role.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Password</mat-label>
+          <input matInput type="password" formControlName="password" placeholder="Min 6 characters">
+        </mat-form-field>
+
+        <div class="actions">
+          <button mat-raised-button color="primary" class="submit-btn" type="submit" [disabled]="userForm.invalid || isLoading">
+            <mat-icon>person_add</mat-icon> Create Active User
+          </button>
+          <button mat-button type="button" routerLink="/hod/users">Cancel</button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

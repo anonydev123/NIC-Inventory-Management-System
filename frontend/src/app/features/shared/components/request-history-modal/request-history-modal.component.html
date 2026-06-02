@@ -1,0 +1,39 @@
+<div class="history-modal-container">
+  <div class="modal-header">
+    <h2 mat-dialog-title>Audit Trail - {{ data.applicationId }}</h2>
+    <button mat-icon-button (click)="dialogRef.close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-dialog-content>
+    <div *ngIf="isLoading" class="loading-spinner">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+
+    <div *ngIf="!isLoading && remarks.length === 0" class="no-history">
+      No history yet - this request is at Step 1 (Inventory Manager Verification).
+    </div>
+
+    <div *ngIf="!isLoading && remarks.length > 0" class="timeline">
+      <div class="timeline-item" *ngFor="let entry of remarks">
+        <div class="timeline-marker"></div>
+        <div class="timeline-content">
+          <div class="timeline-header">
+            <span class="timestamp">{{ entry.timestamp | date:'medium' }}</span>
+            <span class="role-badge">{{ entry.user_role }}</span>
+          </div>
+          <div class="timeline-body">
+            <div class="user-info">By: <strong>{{ entry.user_name }}</strong></div>
+            <div class="status-change">
+              <span class="from-status">{{ getStatusLabel(entry.from_status) }}</span>
+              <mat-icon>arrow_forward</mat-icon>
+              <span class="to-status">{{ getStatusLabel(entry.to_status) }}</span>
+            </div>
+            <p class="remark-text">{{ entry.remark }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </mat-dialog-content>
+</div>

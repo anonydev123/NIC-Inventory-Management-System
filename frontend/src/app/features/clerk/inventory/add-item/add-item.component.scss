@@ -1,0 +1,87 @@
+:host {
+  display: block;
+  padding: 24px;
+  background-color: #f8f9fa;
+  min-height: 100vh;
+  color: #212529;
+}
+
+.add-item-container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 24px;
+  color: #212529;
+}
+
+.clerk-card {
+  background-color: #ffffff;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.clerk-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  
+  .full-width {
+    grid-column: span 2;
+  }
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+::ng-deep {
+  .mat-mdc-text-field-wrapper {
+    background-color: #ffffff !important;
+  }
+  
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border-color: #ced4da !important;
+  }
+  
+  .mat-mdc-form-field.mat-focused {
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-color: #0056b3 !important;
+      border-width: 2px !important;
+    }
+  }
+
+  .mat-mdc-form-field-label {
+    color: #6c757d !important;
+  }
+  
+  .mat-mdc-select-value {
+    color: #212529 !important;
+  }
+}
+
+.ml-2 { margin-left: 0.5rem; }

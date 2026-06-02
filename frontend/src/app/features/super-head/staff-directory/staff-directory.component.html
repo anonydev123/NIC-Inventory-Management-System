@@ -1,0 +1,167 @@
+<app-dashboard-layout title="Staff Directory">
+  <div class="form-and-table">
+    <mat-card class="create-user-card">
+          <mat-card-title>Add Staff User</mat-card-title>
+          <mat-card-content>
+            <form [formGroup]="createUserForm" (ngSubmit)="onCreateUser()">
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Employee ID</mat-label>
+              <input matInput formControlName="employee_id" placeholder="e.g., EMP005">
+              <mat-error *ngIf="createUserForm.get('employee_id')?.hasError('required')">
+              Employee ID is required
+              </mat-error>
+              </mat-form-field>
+
+
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Email</mat-label>
+                <input matInput formControlName="email" type="email">
+                <mat-error *ngIf="createUserForm.get('email')?.hasError('required')">
+                  Email is required
+                </mat-error>
+                <mat-error *ngIf="createUserForm.get('email')?.hasError('email')">
+                  Enter a valid email
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Role</mat-label>
+                <mat-select formControlName="role">
+                  <mat-option *ngFor="let role of roles" [value]="role.value">
+                    {{ role.label }}
+                  </mat-option>
+                </mat-select>
+                <mat-error *ngIf="createUserForm.get('role')?.hasError('required')">
+                  Role is required
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Temporary Password</mat-label>
+                <input matInput type="password" formControlName="password">
+                <mat-error *ngIf="createUserForm.get('password')?.hasError('required')">
+                  Temporary password is required
+                </mat-error>
+                <mat-error *ngIf="createUserForm.get('password')?.hasError('minlength')">
+                  Minimum 6 characters
+                </mat-error>
+              </mat-form-field>
+
+              <button
+                mat-raised-button
+                color="primary"
+                type="submit"
+                class="full-width submit-button"
+                [disabled]="createUserForm.invalid || isCreatingUser">
+                <mat-spinner
+                  *ngIf="isCreatingUser"
+                  diameter="20"
+                  class="spinner">
+                </mat-spinner>
+                <span *ngIf="!isCreatingUser">Create User</span>
+              </button>
+            </form>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="user-list-card">
+          <mat-card-title>Staff Users</mat-card-title>
+          <mat-card-content>
+            <div class="table-header">
+              <mat-form-field appearance="outline" class="search-field">
+                <mat-label>Search users</mat-label>
+                <input
+                  matInput
+                  placeholder="Search by name, email, or department"
+                  (keyup)="applyFilter($event)">
+              </mat-form-field>
+            </div>
+
+            <div class="table-container" *ngIf="!isLoadingUsers; else loadingUsers">
+              <table mat-table [dataSource]="dataSource" class="user-table" matSort>
+                <ng-container matColumnDef="username">
+                  <th mat-header-cell *matHeaderCellDef> Username </th>
+                  <td mat-cell *matCellDef="let user"> {{ user.username }} </td>
+                </ng-container>
+
+                <ng-container matColumnDef="email">
+                  <th mat-header-cell *matHeaderCellDef> Email </th>
+                  <td mat-cell *matCellDef="let user"> {{ user.email }} </td>
+                </ng-container>
+
+                <ng-container matColumnDef="role">
+                  <th mat-header-cell *matHeaderCellDef> Role </th>
+                  <td mat-cell *matCellDef="let user"> {{ user.role }} </td>
+                </ng-container>
+
+                <ng-container matColumnDef="department">
+                  <th mat-header-cell *matHeaderCellDef> Department </th>
+                  <td mat-cell *matCellDef="let user"> {{ user.department }} </td>
+                </ng-container>
+
+                <ng-container matColumnDef="employee_id">
+                  <th mat-header-cell *matHeaderCellDef> Employee ID </th>
+                  <td mat-cell *matCellDef="let user"> {{ user.employee_id }} </td>
+                </ng-container>
+
+                <ng-container matColumnDef="is_active">
+                  <th mat-header-cell *matHeaderCellDef> Status </th>
+                  <td mat-cell *matCellDef="let user">
+                    <span class="status-chip" [class.inactive]="!user.is_active">
+                      {{ user.is_active ? 'Active' : 'Inactive' }}
+                    </span>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="actions">
+                  <th mat-header-cell *matHeaderCellDef> Actions </th>
+                  <td mat-cell *matCellDef="let user">
+                    <button
+                      mat-button
+                      color="warn"
+                      (click)="openRevokeDialog(user)"
+                      [disabled]="!user.is_active || isRevoking">
+                      Revoke Access
+                    </button>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+              </table>
+            </div>
+
+            <ng-template #loadingUsers>
+              <div class="loading-container">
+                <mat-spinner diameter="40"></mat-spinner>
+              </div>
+            </ng-template>
+          </mat-card-content>
+        </mat-card>
+      </div>
+</app-dashboard-layout>
+
+
+<ng-template #confirmDialog>
+  <h2 mat-dialog-title>Revoke Access</h2>
+  <mat-dialog-content>
+    <p>Are you sure you want to revoke access for {{ selectedUser?.username }}?</p>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button (click)="closeDialog()">Cancel</button>
+    <button
+      mat-raised-button
+      color="warn"
+      (click)="revokeSelectedUser()"
+      [disabled]="isRevoking">
+      <mat-spinner
+        *ngIf="isRevoking"
+        diameter="20"
+        class="spinner">
+      </mat-spinner>
+      <span *ngIf="!isRevoking">Revoke</span>
+    </button>
+  </mat-dialog-actions>
+</ng-template>

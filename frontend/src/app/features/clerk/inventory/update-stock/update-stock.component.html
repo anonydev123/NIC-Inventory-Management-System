@@ -1,0 +1,53 @@
+<div class="update-stock-container">
+  <h2 class="page-title">Update Existing Stock</h2>
+
+  <mat-card class="clerk-card mat-elevation-z4">
+    <mat-card-header>
+      <mat-card-title>Select Item & Add Quantity</mat-card-title>
+      <mat-card-subtitle>HOD approval is required for all stock updates</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="updateForm" (ngSubmit)="onSubmit()" class="clerk-form">
+        <div class="form-grid">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Select Item</mat-label>
+            <mat-select formControlName="item">
+              <mat-option *ngFor="let item of items" [value]="item">
+                {{ item.item_name }} (Available: {{ item.available_quantity }} {{ item.unit }})
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="updateForm.get('item')?.hasError('required')">
+              Item selection is required
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Quantity to Add</mat-label>
+            <input matInput type="number" formControlName="quantity_to_add" placeholder="Enter amount to add">
+            <mat-error *ngIf="updateForm.get('quantity_to_add')?.hasError('required')">
+              Quantity is required
+            </mat-error>
+            <mat-error *ngIf="updateForm.get('quantity_to_add')?.hasError('min')">
+              Quantity must be at least 1
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Remarks (Optional)</mat-label>
+            <textarea matInput formControlName="remarks" rows="2" placeholder="Add any notes..."></textarea>
+          </mat-form-field>
+        </div>
+
+        <div class="form-actions">
+          <button mat-button type="button" routerLink="/clerk-dashboard/dashboard" [disabled]="isLoading">Cancel</button>
+          <button mat-raised-button color="primary" type="submit" [disabled]="updateForm.invalid || isLoading">
+            <mat-icon *ngIf="!isLoading">update</mat-icon>
+            <mat-spinner diameter="20" *ngIf="isLoading"></mat-spinner>
+            <span class="ml-2">{{ isLoading ? 'Processing...' : 'Submit for Approval' }}</span>
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

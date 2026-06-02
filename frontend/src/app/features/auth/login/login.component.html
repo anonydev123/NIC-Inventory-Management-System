@@ -1,0 +1,51 @@
+<div class="login-container">
+  <mat-card class="login-card">
+    <div class="login-header">
+      <div class="logo-container">
+        <!-- Using the same logo asset as Home page -->
+        <img src="assets/logo.png" alt="NIC Sikkim Logo" class="logo">
+      </div>
+      <h2 class="title text-white">NIC Inventory System</h2>
+      <p class="subtitle text-white">Please sign in to continue</p>
+    </div>
+    
+    <mat-card-content>
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label class="text-white">Email Address</mat-label>
+          <input matInput formControlName="username" required placeholder="Enter your email">
+          <mat-icon matPrefix>email</mat-icon>
+          <mat-error *ngIf="loginForm.get('username')?.hasError('required')">
+            Email is required
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label class="text-white">Password</mat-label>
+          <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password" required placeholder="Enter your password">
+          <mat-icon matPrefix>lock</mat-icon>
+          <button mat-icon-button matSuffix (click)="hidePassword = !hidePassword" [attr.aria-label]="'Hide password'" [attr.aria-pressed]="hidePassword" type="button" class="text-white">
+            <mat-icon>{{hidePassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+          </button>
+          <mat-error *ngIf="loginForm.get('password')?.hasError('required')">
+            Password is required
+          </mat-error>
+        </mat-form-field>
+
+        <div class="form-actions">
+          <mat-checkbox formControlName="rememberMe" color="primary" class="text-white">Remember me</mat-checkbox>
+        </div>
+
+        <button mat-raised-button color="primary" class="login-button full-width" type="submit" [disabled]="loginForm.invalid || isLoading">
+          <mat-spinner diameter="20" *ngIf="isLoading" class="spinner"></mat-spinner>
+          <span>{{ isLoading ? 'Signing in...' : 'Sign In' }}</span>
+        </button>
+        
+        <div class="login-footer">
+          <p class="text-white">Don't have an account? <a routerLink="/signup" class="text-white font-bold underline">Sign Up</a></p>
+          <a routerLink="/home" class="back-link text-white">Back to Home</a>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -1,0 +1,113 @@
+.available-items-container {
+  padding: 24px;
+  
+  .form-card {
+    padding: 0;
+    overflow: hidden;
+
+    mat-card-header {
+      background-color: #f5f5f5;
+      padding: 16px 24px;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      mat-card-title {
+        font-size: 20px;
+        margin-bottom: 4px;
+      }
+    }
+    
+    .header-actions {
+      margin-left: auto;
+    }
+
+    mat-card-content {
+      padding: 0;
+    }
+  }
+
+  .item-link {
+    color: #1976d2;
+    text-decoration: underline;
+    cursor: pointer;
+    
+    &:hover {
+      color: #0d47a1;
+    }
+  }
+
+  .table-container {
+    overflow-x: auto;
+    margin-top: 16px;
+  }
+
+  table {
+    width: 100%;
+    background: transparent;
+    
+    th.mat-header-cell {
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 600;
+      border-bottom-color: rgba(255, 255, 255, 0.1);
+      padding: 16px;
+    }
+
+    td.mat-cell {
+      color: white;
+      border-bottom-color: rgba(255, 255, 255, 0.1);
+      padding: 16px;
+    }
+
+    tr.mat-row:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+  }
+
+  .low-stock {
+    background-color: #fee2e2 !important; /* Light red background */
+    
+    td {
+      color: #991b1b !important; /* Darker red for text contrast */
+      font-weight: 500;
+    }
+
+    &:hover {
+      background-color: #fecaca !important; /* Slightly darker on hover */
+    }
+  }
+
+  .no-data-cell {
+    text-align: center;
+    padding: 48px !important;
+    color: rgba(255, 255, 255, 0.5);
+    font-style: italic;
+  }
+
+  .loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(13, 40, 60, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+  }
+
+  button[mat-raised-button] {
+    background-color: #1976d2;
+    color: white;
+    
+    &:hover {
+      background-color: #1565c0;
+    }
+
+    mat-icon {
+      margin-right: 8px;
+    }
+  }
+}

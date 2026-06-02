@@ -1,0 +1,102 @@
+<div class="home-container">
+  <!-- Header with Logo -->
+  <header class="home-header">
+    <div class="header-content">
+      <div class="logo-container">
+        <img src="assets/logo.png" alt="NIC Sikkim Logo" class="logo" *ngIf="isLogoAvailable(); else logoFallback">
+        <ng-template #logoFallback>
+          <div class="logo-fallback">
+            <mat-icon>account_balance</mat-icon>
+            <div class="logo-text-group">
+              <span class="logo-main">NIC Sikkim</span>
+              <span class="logo-sub">Sikkim State Unit</span>
+            </div>
+          </div>
+        </ng-template>
+      </div>
+      <div class="header-actions">
+        <button mat-button color="primary" class="nav-btn" routerLink="/login">Login</button>
+        <button mat-raised-button color="primary" class="nav-btn-signup" routerLink="/signup">Sign Up</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-content">
+      <h1 class="hero-title">NIC Inventory Management System</h1>
+      <p class="hero-subtitle">Streamlining inventory management for efficient operations across all state departments.</p>
+      <div class="hero-actions">
+        <button mat-stroked-button class="cta-button login-cta" routerLink="/login">
+          <mat-icon>login</mat-icon> Login to Dashboard
+        </button>
+        <button mat-raised-button class="cta-button register-cta" routerLink="/signup">
+          <mat-icon>person_add</mat-icon> Register New Account
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section class="about-section">
+    <div class="container">
+      <h2 class="about-title">About NIC Sikkim</h2>
+      <div class="about-content">
+        <p class="about-text">
+          The National Informatics Centre (NIC) Sikkim State Unit, established in 1993, drives digital transformation by providing ICT support and e-Governance solutions to Government departments. This Inventory System ensures transparency, accountability, and efficiency in resource distribution and asset management.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features-section">
+    <div class="container">
+      <h2 class="section-title">Key Features</h2>
+      <div class="features-grid">
+        <!-- Card 1: Role-Based Access -->
+        <div class="feature-card">
+          <div class="icon-wrapper">
+            <mat-icon>people</mat-icon>
+          </div>
+          <h3 class="card-title">Role-Based Access</h3>
+          <p class="card-desc">Dedicated dashboards for Employees, Inventory Managers, and HODs.</p>
+        </div>
+
+        <!-- Card 2: Live Tracking -->
+        <div class="feature-card">
+          <div class="icon-wrapper">
+            <mat-icon>timeline</mat-icon>
+          </div>
+          <h3 class="card-title">Live Tracking</h3>
+          <p class="card-desc">Visual 'Track of Flow' stepper to monitor request status in real-time.</p>
+        </div>
+
+        <!-- Card 3: Dual-Path Approval -->
+        <div class="feature-card">
+          <div class="icon-wrapper">
+            <mat-icon>check_circle_outline</mat-icon>
+          </div>
+          <h3 class="card-title">Dual-Path Approval</h3>
+          <p class="card-desc">Streamlined management for stock additions and item issuances.</p>
+        </div>
+
+        <!-- Card 4: Inventory Accuracy -->
+        <div class="feature-card">
+          <div class="icon-wrapper">
+            <mat-icon>storage</mat-icon>
+          </div>
+          <h3 class="card-title">Inventory Accuracy</h3>
+          <p class="card-desc">Automated stock subtraction ensures 100% database synchronization.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="home-footer">
+    <div class="container">
+      <p>&copy; {{ currentYear }} NIC Sikkim. All rights reserved.</p>
+    </div>
+  </footer>
+</div>

@@ -1,0 +1,65 @@
+<div class="verify-returns-container p-6">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Return Verifications</mat-card-title>
+      <mat-card-subtitle>Process items returned by employees</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="table-container mt-4">
+        <table mat-table [dataSource]="returnRequests" class="w-full">
+          
+          <ng-container matColumnDef="app_id">
+            <th mat-header-cell *matHeaderCellDef>Application ID</th>
+            <td mat-cell *matCellDef="let req">{{req.application_id}}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="worker">
+            <th mat-header-cell *matHeaderCellDef>Employee</th>
+            <td mat-cell *matCellDef="let req">{{req.requester_name}}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="item">
+            <th mat-header-cell *matHeaderCellDef>Item(s)</th>
+            <td mat-cell *matCellDef="let req">{{req.item_details || req.item_name}}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="sn">
+            <th mat-header-cell *matHeaderCellDef>Serial Number</th>
+            <td mat-cell *matCellDef="let req">{{req.serial_numbers || 'N/A'}}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let req">
+              <span class="status-badge pending">Pending Verification</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let req">
+              <button mat-raised-button color="primary" class="mr-2" (click)="processReturn(req, false)" [disabled]="isLoading">
+                <mat-icon>check_circle</mat-icon> Receive (OK)
+              </button>
+              <button mat-raised-button color="warn" (click)="processReturn(req, true)" [disabled]="isLoading">
+                <mat-icon>report_problem</mat-icon> Mark Damaged
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell p-8 text-center" colspan="6">
+              <div class="empty-state">
+                <mat-icon class="text-gray-300" style="font-size: 48px; width: 48px; height: 48px;">inbox</mat-icon>
+                <p class="text-gray-500 mt-2">No pending return verifications</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

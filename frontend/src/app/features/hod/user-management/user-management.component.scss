@@ -1,0 +1,136 @@
+:host {
+  display: block;
+  padding: 24px;
+  background-color: #f8fafc;
+  min-height: 100vh;
+}
+
+.page-container {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+mat-card {
+  background-color: #ffffff !important;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  margin-bottom: 24px;
+  color: #1e293b !important;
+
+  mat-card-title {
+    color: #1e293b !important;
+    font-size: 1.25rem !important;
+    font-weight: 700 !important;
+  }
+
+  mat-card-subtitle {
+    color: #64748b !important;
+  }
+}
+
+.user-form {
+  .form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+
+    mat-form-field {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .submit-btn {
+      height: 56px;
+      padding: 0 24px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  }
+}
+
+.table-container {
+  overflow-x: auto;
+  
+  table {
+    width: 100%;
+    background-color: transparent;
+
+    th.mat-header-cell {
+      background-color: #f1f5f9 !important;
+      color: #475569 !important;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      padding: 1rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    td.mat-cell {
+      padding: 1rem;
+      color: #334155;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    tr.mat-row:hover {
+      background-color: #f8fafc;
+    }
+    
+    .no-data-cell {
+      text-align: center;
+      padding: 2rem !important;
+      color: #64748b !important;
+    }
+  }
+}
+
+.role-chip {
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+
+  &.role-worker {
+    background-color: #f0fdf4;
+    color: #16a34a;
+  }
+
+  &.role-clerk {
+    background-color: #eff6ff;
+    color: #2563eb;
+  }
+}
+
+.status-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #ef4444;
+
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #ef4444;
+  }
+
+  &.active {
+    color: #10b981;
+    &::before {
+      background-color: #10b981;
+    }
+  }
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+}

@@ -1,0 +1,150 @@
+@import '../../../../styles.scss';
+
+.signup-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f4f7f6; // Professional Light Gray
+  padding: 2rem;
+}
+
+.signup-card {
+  width: 100%;
+  max-width: 480px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background-color: #ffffff !important; // Clean White
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05) !important;
+  border: 1px solid #e9ecef;
+
+  .signup-header {
+    background-color: #0056b3; // Professional Blue
+    color: white;
+    padding: 2rem 1rem;
+    text-align: center;
+    
+    .logo-container {
+      margin-bottom: 1rem;
+      
+      .logo {
+        height: 60px;
+        width: auto;
+        background-color: white;
+        padding: 6px;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      }
+    }
+
+    .title {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .subtitle {
+      margin: 0.5rem 0 0;
+      opacity: 0.9;
+      font-size: 0.9375rem;
+    }
+  }
+
+  mat-card-content {
+    padding: 2.5rem 2.5rem 1.5rem;
+  }
+}
+
+.full-width {
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+.signup-button {
+  height: 52px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  background-color: #0056b3 !important;
+  color: white !important;
+  border-radius: 6px;
+  margin-top: 1rem;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: #004494 !important;
+  }
+
+  &:disabled {
+    background-color: #e9ecef !important;
+    color: #adb5bd !important;
+  }
+}
+
+.signup-footer {
+  margin-top: 2rem;
+  text-align: center;
+  
+  p {
+    margin-bottom: 0.75rem;
+    color: #6c757d;
+    font-size: 0.9375rem;
+  }
+
+  .login-link {
+    color: #0056b3;
+    font-weight: 700;
+    text-decoration: none;
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .back-link {
+    display: inline-block;
+    color: #6c757d;
+    font-size: 0.875rem;
+    text-decoration: none;
+    &:hover {
+      color: #212529;
+    }
+  }
+}
+
+.spinner {
+  margin-right: 12px;
+}
+
+/* Material Field Overrides for professional light theme */
+:host ::ng-deep {
+  .mat-mdc-form-field-subscript-wrapper {
+    font-size: 0.75rem;
+  }
+
+  .mat-mdc-text-field-wrapper {
+    background-color: #ffffff !important;
+  }
+
+  .mat-mdc-form-field-label {
+    color: #6c757d !important;
+  }
+
+  .mat-mdc-form-field.mat-focused {
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-color: #0056b3 !important;
+      border-width: 2px !important;
+    }
+    
+    .mat-mdc-form-field-label {
+      color: #0056b3 !important;
+    }
+  }
+
+  .mat-mdc-form-field-prefix .mat-icon {
+    color: #6c757d;
+    margin-right: 8px;
+  }
+}
